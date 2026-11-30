@@ -10,7 +10,7 @@ export const mn: Messages = {
   "nav.explore": "Нүүр",
   "nav.videos": "Видео",
   "nav.images": "Зураг",
-  "nav.pricing": "Үнэ",
+  "nav.pricing": "Кредит авах",
   "nav.history": "Түүх",
   "nav.homeLabel": "zyro.ai нүүр хуудас",
   "nav.mainLabel": "Үндсэн цэс",
@@ -99,7 +99,7 @@ export const mn: Messages = {
   "card.use": "Загвар ашиглах",
 
   // Pricing page and plans
-  "pricing.title": "Үнэ",
+  "pricing.title": "Кредит авах",
   "pricing.intro":
     "Кредитээ нэг удаа худалдаж аваад дурын видео, зурагт зарцуул. 1 кредит = 100₮. Google-ээр шинээр бүртгүүлсэн хэрэглэгч {bonus} кредит үнэгүй авна.",
   "plans.popular": "Хамгийн их сонгогддог",
