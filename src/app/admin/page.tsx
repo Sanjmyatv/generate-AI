@@ -9,6 +9,7 @@ import { marginFor, videoListCostUsd } from "@/lib/pricing";
 import { getPricingConfig } from "@/lib/pricing-settings";
 import { referenceCredits } from "@/lib/packs";
 import { ENGINES, templateToFormValues } from "@/lib/template-admin";
+import { getUserStats } from "@/lib/user-stats";
 
 export const dynamic = "force-dynamic";
 
@@ -32,12 +33,13 @@ const credits = (n: unknown) => Number(n).toLocaleString("en-US", { maximumFract
 
 export default async function AdminHome({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const { notice } = await searchParams;
-  const [templates, cfg] = await Promise.all([
+  const [templates, cfg, users] = await Promise.all([
     prisma.template.findMany({
       orderBy: [{ active: "desc" }, { createdAt: "desc" }],
       include: { categories: { include: { category: { select: { name: true } } } } },
     }),
     getPricingConfig(),
+    getUserStats(),
   ]);
 
   // How heavy each uploaded preview is: every visitor's phone downloads it, so a big one is flagged.
@@ -65,6 +67,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Templates</h1>
         <div className="flex items-center gap-2">
+          <Link href="/admin/users" className="btn-glass btn-compact">
+            Users detail
+          </Link>
           <Link href="/admin/categories" className="btn-glass btn-compact">
             Categories
           </Link>
@@ -76,6 +81,18 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </Link>
         </div>
       </div>
+      <Link
+        href="/admin/users"
+        className="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-2xl border border-foreground/15 px-4 py-3 hover:border-foreground/30"
+      >
+        <span>
+          <span className="text-2xl font-bold tabular-nums">{users.total.toLocaleString("en-US")}</span>{" "}
+          <span className="text-sm text-foreground/60">users</span>
+        </span>
+        <span className="text-sm text-foreground/60">+{users.newThisWeek.toLocaleString("en-US")} in the last 7 days</span>
+        <span className="text-sm text-foreground/60">{users.paying.toLocaleString("en-US")} have paid</span>
+      </Link>
+
       {notice && NOTICES[notice] && (
         <p className="mt-4 rounded-xl border border-foreground/20 p-3 text-sm">{NOTICES[notice]}</p>
       )}
