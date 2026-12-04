@@ -27,5 +27,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     videoUrl: gen.status === "COMPLETED" ? `/api/generations/${gen.id}/video` : null,
     error: gen.status === "FAILED" ? gen.error : null,
     refunded: gen.status === "FAILED" && Boolean(gen.userId) && gen.creditCost.gt(0),
+    // How long ago it was started, by the server's clock: a page opened mid-generation continues the progress bar.
+    elapsedSeconds: Math.max(0, Math.floor((Date.now() - gen.createdAt.getTime()) / 1000)),
   });
 }

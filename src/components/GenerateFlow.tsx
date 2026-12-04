@@ -28,6 +28,8 @@ interface StatusResponse {
   /** Provider error code when the job failed (e.g. an input-moderation rejection). */
   error: string | null;
   refunded: boolean;
+  /** Seconds since the generation was started (server clock). */
+  elapsedSeconds?: number;
 }
 
 // Provider codes meaning the uploaded photo itself was rejected.
@@ -356,6 +358,15 @@ export function GenerateFlow({
         if (!res.ok) throw new Error("status_failed");
         const data = (await res.json()) as StatusResponse;
         failures = 0;
+        // Reopened mid-generation (from History, or after browsing): count from when it really started, not from
+        // when this page opened, so the bar picks up where it was instead of starting at 0%.
+        if (typeof data.elapsedSeconds === "number") {
+          const realStart = Date.now() - data.elapsedSeconds * 1000;
+          if (realStart < startedAt.current) {
+            startedAt.current = realStart;
+            setElapsed(data.elapsedSeconds);
+          }
+        }
         if (data.status === "COMPLETED" && data.videoUrl) {
           setVideoUrl(data.videoUrl);
           void refreshCredits();
