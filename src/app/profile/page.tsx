@@ -47,6 +47,9 @@ export default async function ProfilePage() {
             <dt className="text-foreground/60">{t("profile.credits")}</dt>
             <dd className="flex items-center gap-3">
               <span className="font-semibold">{formatCredits(Number(user.credits))}</span>
+              <Link href="/profile/credits" className="btn-glass btn-compact">
+                {t("credits.history")}
+              </Link>
               <Link href="/pricing" className="btn-primary btn-compact">
                 {t("profile.buy")}
               </Link>
