@@ -201,6 +201,9 @@ export const en = {
   "mail.reset.action": "Choose a new password",
   "mail.reset.expiry": "The link works once and expires in 1 hour.",
   "mail.reset.ignore": "If this wasn't you, you can ignore this email: your password stays the same.",
+  "mail.google.subject": "Sign in to zyro.ai with Google",
+  "mail.google.body": "Your account doesn't use a password: it signs in with Google. Open zyro.ai and press \u201cContinue with Google\u201d, using this same email address.",
+  "mail.google.action": "Go to zyro.ai",
 
   // Profile
   "profile.title": "Profile",

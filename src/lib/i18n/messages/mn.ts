@@ -199,6 +199,9 @@ export const mn: Messages = {
   "mail.reset.action": "Шинэ нууц үг сонгох",
   "mail.reset.expiry": "Холбоос нэг удаа ажиллаж, 1 цагийн дараа хүчингүй болно.",
   "mail.reset.ignore": "Хэрэв энэ та биш бол энэ имэйлийг үл тоомсорлоорой. Таны нууц үг өөрчлөгдөхгүй.",
+  "mail.google.subject": "zyro.ai-д Google-ээр нэвтэрнэ үү",
+  "mail.google.body": "Таны бүртгэл нууц үг ашигладаггүй: Google-ээр нэвтэрдэг. zyro.ai-г нээгээд яг энэ имэйл хаягаараа \u201cGoogle-ээр үргэлжлүүлэх\u201d товчийг дарна уу.",
+  "mail.google.action": "zyro.ai руу орох",
 
   // Profile
   "profile.title": "Профайл",

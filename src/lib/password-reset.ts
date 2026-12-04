@@ -13,20 +13,36 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 
 /**
  * Emails a reset link to an email + password account. Says nothing about whether the address
- * has an account: the caller shows the same message either way. Google-only accounts have no
- * password to reset, so they get no email.
+ * has an account: the caller shows the same message either way. A Google-only account has no
+ * password to reset, so it gets a reminder to sign in with Google instead (only the inbox owner
+ * sees it, so it reveals nothing to whoever filled in the form).
  */
 export async function requestPasswordReset(emailInput: unknown, baseUrl: string, t: T): Promise<void> {
   const email = normalizeEmail(emailInput);
   if (!EMAIL_PATTERN.test(email) || email.length > 254) return;
 
   const user = await prisma.user.findUnique({ where: { email } });
-  if (!user?.passwordHash) return;
+  if (!user) return;
 
   const recent = await prisma.passwordResetToken.count({
     where: { userId: user.id, createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } },
   });
   if (recent >= MAX_REQUESTS_PER_HOUR) return;
+
+  if (!user.passwordHash) {
+    // Recorded as an already-used token: it can never reset anything, but it counts toward the hourly limit.
+    await prisma.passwordResetToken.create({
+      data: { userId: user.id, tokenHash: hashToken(randomBytes(32).toString("base64url")), expiresAt: new Date(), usedAt: new Date() },
+    });
+    const site = `${baseUrl}/`;
+    await sendEmail({
+      to: email,
+      subject: t("mail.google.subject"),
+      text: `${t("mail.reset.intro")}\n\n${t("mail.google.body")}\n${site}\n\n${t("mail.reset.ignore")}`,
+      html: `<p>${t("mail.reset.intro")}</p><p>${t("mail.google.body")}</p><p><a href="${site}">${t("mail.google.action")}</a></p><p>${t("mail.reset.ignore")}</p>`,
+    });
+    return;
+  }
 
   const token = randomBytes(32).toString("base64url");
   await prisma.$transaction([
