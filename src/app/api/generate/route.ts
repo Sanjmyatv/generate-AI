@@ -6,7 +6,7 @@ import { chooseRatio, ratioSettings, snapRatio } from "@/lib/ratio";
 import { failGeneration, refreshGeneration } from "@/lib/generations";
 import { promptForSlots, validSlots } from "@/lib/partial-photos";
 import { chooseSwapMode, withSwapMode } from "@/lib/swap-mode";
-import { objectSwapSource } from "@/lib/object-swap-video";
+import { genjutsuSource } from "@/lib/genjutsu-source";
 import { SeedanceError, parseSeedanceConfig, submitVideoEdit } from "@/lib/seedance";
 import {
   parseGenjutsuConfig,
@@ -235,11 +235,16 @@ export async function POST(req: Request) {
         })
       : genjutsu
       ? await submitMotionTransfer({
-          // Object Swap needs a bigger frame than motion transfer: a small source video is upscaled once, then reused.
-          templateVideoUrl:
-            swap === "face"
-              ? new URL(await objectSwapSource(template.id, template.generationConfig, genjutsu.templateVideoUrl), base).toString()
-              : genjutsu.templateVideoUrl,
+          // A copy Genjutsu accepts (length limit, H.264, frame size), made once per template and reused.
+          templateVideoUrl: await genjutsuSource(template.id, template.generationConfig, genjutsu.templateVideoUrl, {
+            light: Boolean(genjutsu.light),
+            faceOnly: swap === "face",
+          })
+            .then((url) => new URL(url, base).toString())
+            .catch((e) => {
+              console.error(`[generate] could not prepare the template video for ${template.id}, sending the original`, e);
+              return genjutsu.templateVideoUrl;
+            }),
           imageUrls,
           prompt: withSlots(genjutsu.prompt),
           resolution: videoResolution,
