@@ -40,3 +40,37 @@ export function probeSize(path: string) {
     });
   });
 }
+
+export interface VideoInfo {
+  width: number;
+  height: number;
+  /** Seconds, or null when ffmpeg does not say. */
+  duration: number | null;
+  /** e.g. "h264", "hevc". */
+  codec: string;
+  /** e.g. "yuv420p", "yuv420p10le". */
+  pixelFormat: string;
+}
+
+/** Reads what a video file is, from ffmpeg's description of it. */
+export function probeVideo(path: string) {
+  return new Promise<VideoInfo>((resolve, reject) => {
+    if (!ffmpegPath) return reject(new Error("ffmpeg is not available on this server"));
+    const child = spawn(ffmpegPath, ["-hide_banner", "-i", path], { stdio: ["ignore", "ignore", "pipe"] });
+    let stderr = "";
+    child.stderr.on("data", (d) => (stderr += String(d)));
+    child.on("error", reject);
+    child.on("close", () => {
+      const video = /Stream #.*Video: (\w+)[^,]*, (\w+)[^,]*?(?:\([^)]*\))?, (\d{2,5})x(\d{2,5})/.exec(stderr);
+      const time = /Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/.exec(stderr);
+      if (!video) return reject(new Error("could not read the video"));
+      resolve({
+        codec: video[1],
+        pixelFormat: video[2],
+        width: Number(video[3]),
+        height: Number(video[4]),
+        duration: time ? Number(time[1]) * 3600 + Number(time[2]) * 60 + Number(time[3]) : null,
+      });
+    });
+  });
+}

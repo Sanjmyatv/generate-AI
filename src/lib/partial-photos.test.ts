@@ -54,7 +54,7 @@ test("swap mode: instruction added, unknown values fall back to the default", as
 });
 
 test("object swap upscale size: just over the minimum, same shape, even", async () => {
-  const { upscaledSize, OBJECT_SWAP_MIN_PIXELS } = await import("./object-swap-video");
+  const { upscaledSize, OBJECT_SWAP_MIN_PIXELS } = await import("./genjutsu-source");
   assert.equal(upscaledSize(720, 1280), null);
   for (const [w, h] of [[360, 640], [480, 480], [640, 360], [406, 720]]) {
     const s = upscaledSize(w, h)!;
@@ -63,4 +63,25 @@ test("object swap upscale size: just over the minimum, same shape, even", async 
     assert.equal(s.height % 2, 0);
     assert.ok(Math.abs(s.width / s.height - w / h) < 0.01);
   }
+});
+
+test("Genjutsu source videos: cut to the length limit, re-encode phone originals, leave good ones alone", async () => {
+  const { sourcePlan } = await import("./genjutsu-source");
+  const light = { light: true, faceOnly: false };
+  const MB = 1024 * 1024;
+  // The working street-dance clip: exactly 15 s, H.264.
+  const street = { codec: "h264", pixelFormat: "yuv420p", width: 720, height: 1280, duration: 15 };
+  assert.equal(sourcePlan(street, 2 * MB, light), null);
+  assert.equal(sourcePlan(street, 2 * MB, { light: true, faceOnly: true }), null); // 720x1280 is big enough for Object Swap
+  // The burger clip: H.264 but 15.02 s, which Light refused.
+  const burger = sourcePlan({ ...street, duration: 15.02 }, 4.5 * MB, light);
+  assert.ok(burger && burger.trimTo !== null && burger.trimTo < 15 && burger.size === null);
+  // The soccer clip: an iPhone original, HEVC 10-bit, 58 MB, 15.02 s.
+  const soccer = sourcePlan({ codec: "hevc", pixelFormat: "yuv420p10le", width: 1080, height: 1920, duration: 15.02 }, 58 * MB, light);
+  assert.ok(soccer && soccer.trimTo !== null && soccer.trimTo < 15);
+  // Regular Genjutsu allows 30 s, so an 18 s H.264 clip goes as it is.
+  assert.equal(sourcePlan({ ...street, duration: 18 }, 3 * MB, { light: false, faceOnly: false }), null);
+  // A 4K clip is brought down to 1080p-sized.
+  const big = sourcePlan({ ...street, width: 2160, height: 3840 }, 10 * MB, light);
+  assert.deepEqual(big?.size, { width: 1080, height: 1920 });
 });

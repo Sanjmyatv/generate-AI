@@ -15,8 +15,11 @@ export const RESOLUTION_LABELS: Record<Resolution, { label: string; tagline: str
   "720p": { label: "720p HD", tagline: "HD / Pro" },
 };
 
-/** Longest source video Genjutsu Light uses (Higgsfield trims anything longer). It bills per second of output, so cost scales with this. */
-export const GENJUTSU_LIGHT_MAX_SECONDS = 30;
+/**
+ * Longest source video Genjutsu Light takes: 15 s (Dec 2026; it refuses even 15.02 s, so longer videos are cut before
+ * sending, see genjutsu-source.ts). It bills per second of output, so a longer template is priced for 15 s.
+ */
+export const GENJUTSU_LIGHT_MAX_SECONDS = 15;
 
 /** Credits a new Google account starts with (₮1,000 worth). */
 export const SIGNUP_BONUS_CREDITS = 10;

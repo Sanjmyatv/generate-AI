@@ -7,7 +7,7 @@ import { GenerationProgress } from "@/components/GenerationProgress";
 import { PhotoHint, PhotoQualityNotice } from "@/components/PhotoTips";
 import { LoginModal } from "@/components/LoginModal";
 import { SaveButton } from "@/components/SaveButton";
-import { adjustCredits, refreshCredits, setCredits, useLiveCredits } from "@/lib/credits-client";
+import { refreshCredits, setCredits, useLiveCredits } from "@/lib/credits-client";
 import { WatermarkToggle } from "@/components/WatermarkToggle";
 import { QPayModal } from "@/components/QPayModal";
 import { ResolutionSelector } from "@/components/ResolutionSelector";
@@ -222,7 +222,6 @@ export function GenerateFlow({
   const [detectedFor, setDetectedFor] = useState<{ file: File; ratio: string | null } | null>(null);
   // The live balance shared with the header: it moves at once when this generation is charged or refunded.
   const balance = useLiveCredits(credits);
-  const charged = useRef(0);
   const [elapsed, setElapsed] = useState(0);
   // Set when polling starts; kept in a ref so the timer doesn't re-render the tree.
   const startedAt = useRef(0);
@@ -317,8 +316,7 @@ export function GenerateFlow({
         ...(isVideo ? { resolution: activeResolution } : imageTiers ? { resolution: activeTier } : {}),
         ...(!isVideo && template.ratioMode === "auto" && template.userRatio && ratio !== "auto" ? { ratio } : {}),
       });
-      charged.current = cost;
-      adjustCredits(-cost);
+      // The server charged it before answering: read the exact balance instead of subtracting here.
       void refreshCredits();
       // Keep the id in the URL so the result survives a login redirect or refresh.
       window.history.replaceState(null, "", `?g=${id}`);
@@ -336,6 +334,7 @@ export function GenerateFlow({
         setShowPay(true);
         return;
       }
+      void refreshCredits(); // a submit that failed was refunded on the server
       fail(toFlowError(e, t));
     }
   }
@@ -373,9 +372,7 @@ export function GenerateFlow({
           setStep("result");
         } else if (data.status === "FAILED") {
           const refund = data.refunded ? t("gen.err.refunded") : "";
-          if (data.refunded) adjustCredits(charged.current);
-          charged.current = 0;
-          void refreshCredits(); // the exact figure, also when the page was reopened mid-generation
+          void refreshCredits(); // the server already refunded it: show the exact figure
           if (data.error && REJECTED_INPUT.test(data.error)) {
             fail({
               title: t("gen.err.invalidImageTitle"),
