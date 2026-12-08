@@ -8,6 +8,12 @@ const WATERMARK = join(process.cwd(), "public", "brand", "watermark.png");
 /** Badge width as a share of the picture's shorter side, and the gap to the bottom-right corner. */
 const WIDTH_SHARE = 0.22;
 const MARGIN_SHARE = 0.025;
+/**
+ * A badge can be no sharper than the picture it sits on: on a 480p video it is about 100 px wide and its small text
+ * blurs. So a smaller video is first scaled up (Lanczos) until its shorter side is this many pixels, which gives the
+ * badge half as many pixels again; the video itself looks the same, only a little larger.
+ */
+const MIN_SHORT_SIDE = 720;
 
 export interface Watermarked {
   data: Buffer;
@@ -28,11 +34,16 @@ export async function addWatermark(input: Uint8Array, contentType: string): Prom
     const source = join(dir, "in");
     const out = join(dir, outName);
     await writeFile(source, input);
-    const { width, height } = await probeSize(source);
+    const probed = await probeSize(source);
+    const grow = Math.max(1, MIN_SHORT_SIDE / Math.min(probed.width, probed.height));
+    const even = (n: number) => Math.max(2, Math.round(n / 2) * 2); // the video encoder needs even sizes
+    const width = grow > 1 ? even(probed.width * grow) : probed.width;
+    const height = grow > 1 ? even(probed.height * grow) : probed.height;
     const short = Math.min(width, height);
-    const badge = Math.max(2, Math.round((short * WIDTH_SHARE) / 2) * 2); // even, for the video encoder
+    const badge = even(short * WIDTH_SHARE);
     const margin = Math.round(short * MARGIN_SHARE);
-    const graph = `[1:v]scale=${badge}:-1[wm];[0:v][wm]overlay=x=W-w-${margin}:y=H-h-${margin}[out]`;
+    const base = grow > 1 ? `[0:v]scale=${width}:${height}:flags=lanczos,setsar=1[base]` : "[0:v]null[base]";
+    const graph = `${base};[1:v]scale=${badge}:-1:flags=lanczos[wm];[base][wm]overlay=x=W-w-${margin}:y=H-h-${margin}[out]`;
     const encode = isVideo
       ? ["-map", "0:a?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart"]
       : ["-frames:v", "1", ...(isJpeg ? ["-q:v", "2"] : [])];
