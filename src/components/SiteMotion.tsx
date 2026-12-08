@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const LIGHT = "122,162,255"; // --brand-light
@@ -25,8 +26,14 @@ interface Dot {
  * - with a mouse: cards with `data-tilt` (degrees) lean toward the pointer and light up their `.tilt-glow`, and
  *   buttons with `data-mag` follow it a little.
  * Fewer dots at a lower frame rate on phones; a still sky and no movement for people who prefer reduced motion.
+ * Left out of the admin panel, which is a working tool: no dots, no parallax, no tilting cards there.
  */
 export function SiteMotion() {
+  const admin = usePathname()?.startsWith("/admin") ?? false;
+  return admin ? null : <Motion />;
+}
+
+function Motion() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
