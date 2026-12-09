@@ -107,10 +107,10 @@ function TemplateSlider({
                 <div
                   key={template.id}
                   className="flex-none snap-start"
-                  // Same height for every card; a landscape card is kept narrower than the phone's screen.
-                  style={{ aspectRatio: shape.css, height: `min(var(--row-h), ${((86 * shape.h) / shape.w).toFixed(2)}vw)` }}
+                  // Every picture the same height (the name sits below it); a landscape one is kept narrower than a phone screen.
+                  style={{ width: `calc(min(var(--row-h), ${((86 * shape.h) / shape.w).toFixed(2)}vw) * ${(shape.w / shape.h).toFixed(4)})` }}
                 >
-                  <TemplateCard template={template} className="size-full" />
+                  <TemplateCard template={template} />
                 </div>
               );
             })}

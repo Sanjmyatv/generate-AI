@@ -615,3 +615,24 @@ body {
   font-variant-emoji: text;
   font-style: normal;
 }
+
+/* Falling snow in the New Year bar. */
+.snowflake {
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  filter: blur(0.3px);
+}
+@keyframes snow-fall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), 48px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+  }
+}

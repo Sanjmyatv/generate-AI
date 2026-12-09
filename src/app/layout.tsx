@@ -6,6 +6,7 @@ import { AuthConfigProvider } from "@/components/AuthConfig";
 import { Footer } from "@/components/Footer";
 import { I18nProvider } from "@/components/I18nProvider";
 import { Nav } from "@/components/Nav";
+import { NewYearBar } from "@/components/NewYearBar";
 import { SiteMotion } from "@/components/SiteMotion";
 import { MESSAGES } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
@@ -22,6 +23,14 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+/** The New Year bar shows from 1 December to 20 January, Mongolian time. */
+function holidaySeason(now = new Date()) {
+  const mn = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+  const month = mn.getUTCMonth() + 1;
+  const day = mn.getUTCDate();
+  return month === 12 || (month === 1 && day <= 20);
+}
 
 /** The public address, so link previews (Facebook, Messenger, X…) get absolute URLs for the share image. */
 function siteUrl() {
@@ -76,6 +85,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SiteMotion />
         <I18nProvider locale={locale} messages={MESSAGES[locale]}>
           <AuthConfigProvider value={{ providers: enabledProviders, emailLogin: emailLoginEnabled }}>
+            {holidaySeason() && <NewYearBar zodiacLink={process.env.ZODIAC_BANNER === "1" ? "/zodiac-2027" : null} />}
             <Nav user={user ? { name: user.name, email: user.email, credits: Number(user.credits) } : null} />
             <main className="mx-auto w-full max-w-[1760px] flex-1 px-3 sm:px-4 md:px-6 lg:px-8">{children}</main>
             <Footer />
