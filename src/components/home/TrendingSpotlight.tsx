@@ -75,7 +75,7 @@ export function TrendingSpotlight({ templates, label }: { templates: Template[];
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
           onBlur={() => setPaused(false)}
-          className={`relative grid items-center gap-6 [--spot-h:min(118vw,560px)] [--spot-w:84vw] md:grid-cols-[auto_minmax(0,1fr)] md:gap-10 md:[--spot-h:clamp(400px,38vw,560px)] md:[--spot-w:40vw] lg:grid-cols-[auto_minmax(0,1fr)_auto] ${
+          className={`relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 [--spot-h:min(64vw,300px)] [--spot-w:36vw] md:grid-cols-[auto_minmax(0,1fr)] md:gap-10 md:[--spot-h:clamp(400px,38vw,560px)] md:[--spot-w:40vw] lg:grid-cols-[auto_minmax(0,1fr)_auto] ${
             paused ? "spot-paused" : ""
           }`}
         >
@@ -85,41 +85,52 @@ export function TrendingSpotlight({ templates, label }: { templates: Template[];
             href={href}
             aria-label={name}
             data-tilt="6"
-            className="spot-fade glass-frame relative mx-auto block max-w-full overflow-hidden rounded-[26px] p-[5px]"
+            className="spot-fade glass-frame relative mx-auto block max-w-full overflow-hidden rounded-[20px] p-[4px] md:rounded-[26px] md:p-[5px]"
             style={{ aspectRatio: shape.css, height: `min(var(--spot-h), calc(var(--spot-w) * ${(shape.h / shape.w).toFixed(4)}))` }}
           >
-            <div className="relative size-full overflow-hidden rounded-[21px] bg-brand/20">
+            <div className="relative size-full overflow-hidden rounded-[16px] bg-brand/20 md:rounded-[21px]">
               <Media template={current} playing />
             </div>
             <div className="tilt-glow" />
           </Link>
 
-          <div key={`${current.id}-text`} className="spot-fade flex min-w-0 flex-col items-start gap-4 px-2 md:gap-5 md:px-0">
-            <span className="rounded-full bg-[linear-gradient(135deg,#ff9a3d,#ff4d4d)] px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide text-white shadow-[0_0_18px_rgba(255,110,60,0.55)]">
+          <div key={`${current.id}-text`} className="spot-fade flex min-w-0 flex-col items-start gap-2.5 pr-1 md:gap-5 md:px-0">
+            <span className="rounded-full bg-[linear-gradient(135deg,#ff9a3d,#ff4d4d)] px-2.5 py-1 text-[11px] font-bold md:px-3 md:py-1.5 md:text-[12px] uppercase tracking-wide text-white shadow-[0_0_18px_rgba(255,110,60,0.55)]">
               🔥 {label}
               {many && <span className="ml-1.5 opacity-80">{index + 1}/{templates.length}</span>}
             </span>
-            <h2 className="text-balance text-[clamp(28px,4vw,52px)] font-bold leading-[1.05] tracking-[-0.04em]">{name}</h2>
+            <h2 className="line-clamp-2 text-balance text-[clamp(20px,4vw,52px)] font-bold leading-[1.08] tracking-[-0.035em]">{name}</h2>
             {description && (
-              <p className="line-clamp-3 max-w-[520px] text-pretty text-[16px] font-light leading-[1.6] text-foreground/70">{description}</p>
+              <p className="line-clamp-3 max-w-[520px] text-pretty text-[16px] font-light leading-[1.6] text-foreground/70 max-md:hidden">{description}</p>
             )}
-            <ul className="flex flex-wrap gap-2">
+            <ul className="flex flex-wrap gap-1.5 md:gap-2">
               {tags.map((tag) => (
-                <li key={tag} className="glass-chip rounded-full px-3 py-1.5 text-[13px] font-medium">
+                <li key={tag} className="glass-chip rounded-full px-2.5 py-1 text-[11px] font-medium md:px-3 md:py-1.5 md:text-[13px]">
                   {tag}
                 </li>
               ))}
             </ul>
-            <Link href={href} data-mag="" className="btn-primary mt-1 max-md:w-full">
+            <Link href={href} data-mag="" className="btn-primary mt-1 max-md:min-h-9 max-md:px-4 max-md:py-2 max-md:text-[14px]">
               {t("trend.try")} <span aria-hidden="true">→</span>
             </Link>
+            {/* Phones have no thumbnail row (swipe the card instead): this bar times the turn there. */}
+            {many && (
+              <span className="block h-[3px] w-full overflow-hidden rounded-full bg-white/15 md:hidden">
+                <span
+                  key={index}
+                  className="spot-progress block h-full rounded-full bg-white"
+                  style={{ "--spot-ms": `${TURN_MS}ms` } as CSSProperties}
+                  onAnimationEnd={() => setIndex((n) => (n + 1) % templates.length)}
+                />
+              </span>
+            )}
           </div>
 
           {many && (
             <div
               role="tablist"
               aria-label={label}
-              className="no-scrollbar flex gap-3 overflow-x-auto px-2 pb-1 md:col-span-full md:px-0 lg:col-span-1 lg:max-w-[min(36vw,560px)] lg:pr-2"
+              className="no-scrollbar flex gap-3 overflow-x-auto px-2 pb-1 max-md:hidden md:col-span-full md:px-0 lg:col-span-1 lg:max-w-[min(36vw,560px)] lg:pr-2"
             >
               {templates.map((item, i) => {
                 const on = i === index;
