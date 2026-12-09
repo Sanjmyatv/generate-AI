@@ -78,8 +78,16 @@ async function zodiacTemplate() {
   }
 }
 
+/** Admins test the feature: for them every generation takes the free path (and skips the per-address limit). */
+async function isAdmin(actor: Actor) {
+  if (!actor.userId) return false;
+  const user = await prisma.user.findUnique({ where: { id: actor.userId }, select: { isAdmin: true } });
+  return user?.isAdmin === true;
+}
+
 /** Whether this person still has their free generation: no earlier one that did not fail. */
 async function hasFreeLeft(actor: Actor) {
+  if (await isAdmin(actor)) return true;
   const owners = [
     ...(actor.userId ? [{ userId: actor.userId }] : []),
     ...(actor.guestId ? [{ guestId: actor.guestId }] : []),
@@ -152,7 +160,8 @@ export async function POST(req: Request) {
   if (stillRunning > 0) return Response.json({ error: "too_many_active" }, { status: 429 });
 
   const ip = clientIp(req);
-  const free = (await hasFreeLeft(actor)) && recentFree(ip).length < FREE_PER_IP_PER_DAY;
+  const admin = await isAdmin(actor);
+  const free = admin || ((await hasFreeLeft(actor)) && recentFree(ip).length < FREE_PER_IP_PER_DAY);
   const cost = template.creditCost;
 
   let generation;
@@ -192,7 +201,7 @@ export async function POST(req: Request) {
     if (e instanceof HttpError) return Response.json({ error: e.code, ...e.extra }, { status: e.status });
     throw e;
   }
-  if (free) recentFree(ip).push(Date.now());
+  if (free && !admin) recentFree(ip).push(Date.now());
 
   const sign = signOf(birth.month, birth.day);
   try {
