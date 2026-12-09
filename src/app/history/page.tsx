@@ -71,6 +71,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
         status: true,
         createdAt: true,
         creditCost: true,
+        details: true,
         template: { select: { id: true, name: true, nameMn: true, aspectRatio: true, type: true, durationSeconds: true } },
       },
     }),
@@ -86,6 +87,8 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
     credits: Number(g.creditCost),
     durationSeconds: g.template.durationSeconds,
     aspect: g.template.aspectRatio,
+    // Only generations that saved extra results (the 2027 Zodiac reading) get a "details" page.
+    hasDetails: g.details !== null,
   }));
 
   const tabs: { id: TypeFilter; label: string; count: number }[] = [
