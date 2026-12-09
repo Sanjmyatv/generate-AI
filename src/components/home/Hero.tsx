@@ -66,12 +66,6 @@ export async function Hero({ featured }: { featured?: Template }) {
   return (
     <section className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] items-center gap-12 pb-[clamp(48px,8vw,88px)] pt-[clamp(40px,9vw,96px)]">
       <div className="flex flex-col gap-7">
-        <Reveal className="flex items-center gap-2.5 self-start rounded-full border border-white/12 bg-white/6 py-[7px] pl-2 pr-3.5 text-[13px] font-medium backdrop-blur-[20px]">
-          <span className="rounded-full bg-[linear-gradient(135deg,var(--brand-light),var(--brand))] px-[9px] py-[3px] text-[11px] font-bold text-white shadow-[0_0_14px_rgba(47,91,255,0.7)]">
-            AI
-          </span>
-          <span className="text-foreground/80">{t("hero.badge")}</span>
-        </Reveal>
         <Reveal delay={80}>
           <h1 className="text-balance text-[clamp(44px,6.4vw,84px)] font-bold leading-none tracking-[-0.045em]">
             {t("hero.title1")} <span className="text-gradient">{t("hero.title2")}</span>

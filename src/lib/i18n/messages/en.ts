@@ -206,6 +206,10 @@ export const en = {
   "mail.google.action": "Go to zyro.ai",
 
   // Profile
+  "zodiac.banner.eyebrow": "New · Free",
+  "zodiac.banner.title": "Your 2027 star year",
+  "zodiac.banner.text": "Upload a selfie and your birthday: get a personal 2027 zodiac reading and a cinematic poster made of you.",
+  "zodiac.banner.cta": "Try it free",
   "profile.title": "Profile",
   "profile.loginPrompt": "Log in to see your credits and creations.",
   "profile.name": "Name",
