@@ -2,6 +2,7 @@ import { Discovery } from "@/components/home/Discovery";
 import { Hero } from "@/components/home/Hero";
 import { HowItWorks, PricingTeaser } from "@/components/home/HowItWorks";
 import { TrendingSpotlight } from "@/components/home/TrendingSpotlight";
+import { ZodiacBanner } from "@/components/home/ZodiacBanner";
 import { getT } from "@/lib/i18n/server";
 import { getDiscoveryData } from "@/lib/queries";
 
@@ -34,6 +35,8 @@ export default async function Home() {
     <div className="w-full">
       <Hero featured={featured} />
       <HowItWorks />
+      {/* Shown once the 2027 Zodiac Vision is tested live: set ZODIAC_BANNER=1 on the server. */}
+      {process.env.ZODIAC_BANNER === "1" && <ZodiacBanner />}
       {spotlight.length > 0 && <TrendingSpotlight templates={spotlight} label={trending?.label ?? t("disc.trendingChip")} />}
       {/* Videos and images, each one sliding row; "Бүгдийг харах" opens /templates. */}
       <Discovery templates={templates} />

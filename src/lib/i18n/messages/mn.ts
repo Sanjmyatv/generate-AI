@@ -204,6 +204,10 @@ export const mn: Messages = {
   "mail.google.action": "zyro.ai руу орох",
 
   // Profile
+  "zodiac.banner.eyebrow": "Шинэ · Үнэгүй",
+  "zodiac.banner.title": "2027 — Таны одны жил",
+  "zodiac.banner.text": "Сэлфи, төрсөн өдрөө оруулаад өөрийн ордод тохирсон 2027 оны хувийн тайлбар, кино мэт постероо аваарай.",
+  "zodiac.banner.cta": "Үнэгүй туршиж үзэх",
   "profile.title": "Профайл",
   "profile.loginPrompt": "Кредит болон бүтээлүүдээ харахын тулд нэвтэрнэ үү.",
   "profile.name": "Нэр",
