@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ZodiacResult } from "@/components/zodiac/ZodiacResult";
 import { getActor } from "@/lib/actor";
 import { prisma } from "@/lib/db";
 import { canAccess, claimIfGuest } from "@/lib/generations";
-import { ZODIAC_TEMPLATE_ID, ZODIAC_YEAR } from "@/lib/zodiac";
+import { ZODIAC_PAGE, ZODIAC_TEMPLATE_ID, ZODIAC_YEAR } from "@/lib/zodiac";
 import { parseZodiacDetails } from "@/lib/zodiac-reading";
 import { montserrat } from "../fonts";
 
@@ -18,10 +19,42 @@ export default async function ZodiacResultPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const actor = await getActor();
   let gen = await prisma.generation.findUnique({ where: { id } });
-  if (!gen || gen.deletedAt || gen.templateId !== ZODIAC_TEMPLATE_ID || !canAccess(gen, actor)) notFound();
+  const why = !gen
+    ? "missing"
+    : gen.deletedAt
+      ? "deleted"
+      : gen.templateId !== ZODIAC_TEMPLATE_ID
+        ? "not zodiac"
+        : !canAccess(gen, actor)
+          ? `not the owner (${actor.userId ? "signed in" : actor.guestId ? "guest" : "no session"})`
+          : null;
+  if (why || !gen) {
+    console.log(`[zodiac] result page ${id} not shown: ${why}`);
+    notFound();
+  }
   gen = await claimIfGuest(gen, actor);
   const details = parseZodiacDetails(gen.details);
-  if (!details) notFound();
+
+  // A poster made before readings were saved: show the picture and say why the reading is missing, not a 404.
+  if (!details) {
+    return (
+      <div className="mx-auto max-w-lg space-y-5 py-10 text-center">
+        <h1 className="text-2xl font-bold">
+          <span className="text-gold">{ZODIAC_YEAR}</span> Зурхайн төсөөлөл
+        </h1>
+        {gen.status === "COMPLETED" && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`/api/generations/${gen.id}/video`} alt="" className="mx-auto w-full max-w-sm rounded-3xl border border-amber-200/25" />
+        )}
+        <p className="text-[15px] text-foreground/75">
+          Энэ постер шинэчлэлтээс өмнө бүтээгдсэн тул дэлгэрэнгүй тайлбар нь хадгалагдаагүй байна. Шинээр бүтээсэн постерын тайлбар Түүх хэсэгт хадгалагдана.
+        </p>
+        <Link href={ZODIAC_PAGE} className="btn-gold">
+          Шинэ төсөөлөл бүтээх
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className={`${montserrat.variable} pt-[clamp(28px,6vw,56px)]`}>

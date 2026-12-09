@@ -22,6 +22,8 @@ export interface HistoryItem {
   credits: number;
   durationSeconds: number | null;
   aspect: string;
+  /** It has its own page with more (the 2027 Zodiac reading); older zodiac posters saved none. */
+  hasDetails: boolean;
 }
 
 /** "9:16" -> "9 / 16" for the CSS aspect-ratio property; falls back to 3/4. */
@@ -162,14 +164,14 @@ export function HistoryGrid({ items }: { items: HistoryItem[] }) {
                     </div>
                   </div>
                   {/* A 2027 Zodiac poster has its own page with the full reading. */}
-                  {g.templateId === ZODIAC_TEMPLATE_ID && g.status !== "FAILED" && (
+                  {g.templateId === ZODIAC_TEMPLATE_ID && g.hasDetails && g.status !== "FAILED" && (
                     <div className="mt-1 flex px-1 pb-1">
                       <Link href={`${ZODIAC_PAGE}/${g.id}`} className="btn-gold btn-compact flex-1">
                         {g.status === "COMPLETED" ? t("history.details") : t("history.viewProgress")}
                       </Link>
                     </div>
                   )}
-                  {g.status !== "COMPLETED" && !(g.templateId === ZODIAC_TEMPLATE_ID && g.status !== "FAILED") && (
+                  {g.status !== "COMPLETED" && !(g.templateId === ZODIAC_TEMPLATE_ID && g.hasDetails && g.status !== "FAILED") && (
                     <div className="mt-1 flex px-1 pb-1">
                       {g.status === "FAILED" ? (
                         <Link href={`/templates/${g.templateId}`} className="btn-glass btn-compact flex-1">
