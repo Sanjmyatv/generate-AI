@@ -208,6 +208,7 @@ export const mn: Messages = {
   "zodiac.banner.title": "2027 — Таны одны жил",
   "zodiac.banner.text": "Сэлфи, төрсөн өдрөө оруулаад өөрийн ордод тохирсон 2027 оны хувийн тайлбар, кино мэт постероо аваарай.",
   "zodiac.banner.cta": "Үнэгүй туршиж үзэх",
+  "history.details": "Дэлгэрэнгүй харах",
   "profile.title": "Профайл",
   "profile.loginPrompt": "Кредит болон бүтээлүүдээ харахын тулд нэвтэрнэ үү.",
   "profile.name": "Нэр",
