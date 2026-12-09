@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { canAccess, claimIfGuest } from "@/lib/generations";
 import { ZODIAC_PAGE, ZODIAC_TEMPLATE_ID, ZODIAC_YEAR } from "@/lib/zodiac";
 import { parseZodiacDetails } from "@/lib/zodiac-reading";
-import { montserrat } from "../fonts";
+import { montserrat, zodiacSymbols } from "../fonts";
 
 export const dynamic = "force-dynamic";
 
@@ -57,14 +57,14 @@ export default async function ZodiacResultPage({ params }: { params: Promise<{ i
   }
 
   return (
-    <div className={`${montserrat.variable} pt-[clamp(28px,6vw,56px)]`}>
+    <div className={`${montserrat.variable} ${zodiacSymbols.variable} pt-[clamp(28px,6vw,56px)]`}>
       <header className="mx-auto mb-8 max-w-[1100px]">
         <p className="text-[13px] font-semibold uppercase tracking-[0.28em] text-amber-200/90">Зурхайн төсөөлөл</p>
         <h1 className="mt-2 font-[family-name:var(--font-montserrat)] text-[clamp(36px,6vw,64px)] font-black leading-[0.95] tracking-[-0.04em]">
           <span className="text-gold">{ZODIAC_YEAR}</span> <span className="text-white">Таны одны жил</span>
         </h1>
       </header>
-      <ZodiacResult id={gen.id} initialStatus={gen.status} details={details} displayFont={montserrat.style.fontFamily} />
+      <ZodiacResult id={gen.id} initialStatus={gen.status} details={details} displayFont={montserrat.style.fontFamily} symbolFont={zodiacSymbols.style.fontFamily} signedIn={Boolean(actor.userId)} />
     </div>
   );
 }

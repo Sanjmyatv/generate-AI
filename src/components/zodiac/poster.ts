@@ -46,6 +46,8 @@ export interface PosterData {
 export interface PosterFonts {
   display: string;
   body: string;
+  /** Has text versions of ♈–♓, so phones draw a glyph instead of an emoji. */
+  symbols: string;
 }
 
 const GOLD = ["#fff6d6", "#f7d27a", "#e2a93b", "#b8801f"];
@@ -196,7 +198,7 @@ export function drawPoster(canvas: HTMLCanvasElement, data: PosterData, options:
     ctx.fillText(label, pad, y);
     const lw = ctx.measureText(label).width;
     setSpacing(ctx, 0);
-    ctx.font = `700 58px ${fonts.body}`;
+    ctx.font = `400 58px ${fonts.symbols}`;
     ctx.fillStyle = goldGradient(ctx, y - 50, y);
     ctx.fillText(`${sign.symbol}︎`, pad + lw + 22, y);
     y += 78;

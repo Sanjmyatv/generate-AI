@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GenerationProgress } from "@/components/GenerationProgress";
+import { LoginModal } from "@/components/LoginModal";
 import { refreshCredits } from "@/lib/credits-client";
 import { ZODIAC_PAGE, ZODIAC_YEAR, ageIn2027, parseBirthdate, signById, type GoalId } from "@/lib/zodiac";
 import type { SectionKey, ZodiacDetails } from "@/lib/zodiac-reading";
@@ -66,19 +67,25 @@ export function ZodiacResult({
   initialStatus,
   details,
   displayFont,
+  symbolFont,
+  signedIn,
 }: {
   id: string;
   initialStatus: "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED";
   details: ZodiacDetails;
   displayFont: string;
+  symbolFont: string;
+  /** Guests are offered to sign in, which moves this poster into their History. */
+  signedIn: boolean;
 }) {
+  const [showLogin, setShowLogin] = useState(false);
   const [status, setStatus] = useState(initialStatus);
   const [portrait, setPortrait] = useState<HTMLImageElement | null>(null);
   const [options, setOptions] = useState<PosterOptions>(DEFAULT_POSTER_OPTIONS);
   const [showOptions, setShowOptions] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [note, setNote] = useState<string | null>(null);
-  const [fonts, setFonts] = useState<{ display: string; body: string } | null>(null);
+  const [fonts, setFonts] = useState<{ display: string; body: string; symbols: string } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const sign = signById(details.signId);
@@ -94,8 +101,9 @@ export function ZodiacResult({
       document.fonts.load(`400 36px ${body}`, "Таны 2027"),
       document.fonts.load(`600 36px ${body}`, "Таны 2027"),
       document.fonts.load(`700 36px ${body}`, "Таны 2027"),
-    ]).finally(() => setFonts({ display: displayFont, body }));
-  }, [displayFont]);
+      document.fonts.load(`400 58px ${symbolFont}`, "♈♉♊♋♌♍♎♏♐♑♒♓"),
+    ]).finally(() => setFonts({ display: displayFont, body, symbols: symbolFont }));
+  }, [displayFont, symbolFont]);
 
   // Until the portrait is ready, follow the job; then load the picture.
   useEffect(() => {
@@ -242,16 +250,31 @@ export function ZodiacResult({
               )}
             </>
           )}
+          {!signedIn && (
+            <div className="zodiac-card space-y-3 text-[13px] text-foreground/75">
+              <p>
+                Энэ төсөөлөл зөвхөн энэ хөтөч дээр хадгалагдсан. Дахин харахын тулд {ZODIAC_YEAR} Зурхайн хуудас руу орж &ldquo;Таны өмнөх
+                төсөөлөл&rdquo; хэсгээс нээнэ үү. Нэвтэрвэл Түүх хэсэгт хадгалагдаж, өөр төхөөрөмжөөс ч харж болно.
+              </p>
+              <button type="button" onClick={() => setShowLogin(true)} className="btn-glass btn-compact w-full">
+                Нэвтэрч хадгалах
+              </button>
+            </div>
+          )}
           <Link href={ZODIAC_PAGE} className="block w-full text-center text-[14px] text-foreground/60 hover:text-foreground">
             Дахин бүтээх
           </Link>
+          {showLogin && <LoginModal redirectTo={`${ZODIAC_PAGE}/${id}`} onClose={() => setShowLogin(false)} />}
         </div>
 
         <article className="space-y-5">
           <div>
             <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-amber-200">
-              {sign.symbol}
-              {"︎"} {sign.nameMn} · {ZODIAC_YEAR}
+              <span className="zodiac-glyph">
+                {sign.symbol}
+                {"\uFE0E"}
+              </span>{" "}
+              {sign.nameMn} · {ZODIAC_YEAR}
             </p>
             <h2 className="mt-2 font-[family-name:var(--font-montserrat)] text-[clamp(30px,4vw,48px)] font-black leading-[1.05] tracking-[-0.03em] text-gold">
               {details.reading.title}

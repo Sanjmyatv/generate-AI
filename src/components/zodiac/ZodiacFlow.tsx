@@ -176,7 +176,7 @@ export function ZodiacFlow() {
                 />
                 {sign && birth && (
                   <div className="flex items-center gap-3 rounded-2xl border border-amber-200/30 bg-amber-200/10 px-4 py-2">
-                    <span className="text-3xl text-amber-200">{sign.symbol}{"︎"}</span>
+                    <span className="zodiac-glyph text-3xl text-amber-200">{sign.symbol}{"︎"}</span>
                     <div>
                       <p className="font-bold">{sign.nameMn}</p>
                       <p className="text-[12px] text-foreground/70">
