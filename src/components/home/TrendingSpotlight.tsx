@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { useLocale, useT } from "@/components/I18nProvider";
 import { LazyVideo } from "@/components/LazyVideo";
 import { Reveal } from "@/components/Reveal";
@@ -33,6 +33,7 @@ export function TrendingSpotlight({ templates, label }: { templates: Template[];
   const locale = useLocale();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const touchX = useRef<number | null>(null);
 
   const current = templates[index % templates.length];
   const name = templateName(current, locale);
@@ -58,6 +59,18 @@ export function TrendingSpotlight({ templates, label }: { templates: Template[];
           className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(47,91,255,0.45),transparent_65%)] blur-2xl"
         />
         <div
+          onTouchStart={(e) => {
+            // The thumbnail row scrolls on its own; only swipes on the big card or the text change the template.
+            touchX.current = (e.target as HTMLElement).closest('[role="tablist"]') ? null : e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            const start = touchX.current;
+            touchX.current = null;
+            if (start === null || templates.length < 2) return;
+            const dx = e.changedTouches[0].clientX - start;
+            // A clear sideways swipe on the big card or the text moves to the next or previous template.
+            if (Math.abs(dx) > 50) setIndex((n) => (n + (dx < 0 ? 1 : -1) + templates.length) % templates.length);
+          }}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}

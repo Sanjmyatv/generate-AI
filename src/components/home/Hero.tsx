@@ -19,7 +19,10 @@ export async function Hero({ slides }: { slides: HeroSlide[] }) {
           {t("hero.desc")}
         </p>
       </div>
-      <HeroCarousel slides={slides} />
+      {/* Full screen width (past the page padding), clipped at the edges so the side cards never widen the page. */}
+      <div className="-mx-3 overflow-x-clip px-3 sm:-mx-4 sm:px-4 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
+        <HeroCarousel slides={slides} />
+      </div>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
         <Link href="#discover" className="btn-primary btn-compact">
           {t("hero.explore")} <span aria-hidden="true">→</span>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { Geist_Mono, Geologica } from "next/font/google";
 import { auth, emailLoginEnabled, enabledProviders } from "@/auth";
@@ -42,6 +42,18 @@ function siteUrl() {
   }
   return new URL("https://www.zyro.one");
 }
+
+/**
+ * Phones get the page at its natural size and cannot zoom out below it (it behaves like an app); zooming in is still
+ * allowed, for people who need larger text.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  minimumScale: 1,
+  viewportFit: "cover",
+  themeColor: "#05060f",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getT();

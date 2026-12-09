@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Chevron } from "@/components/Chevron";
 import { LazyVideo } from "@/components/LazyVideo";
 
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
@@ -44,6 +45,8 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
+  /** Set by a swipe, so the tap that ends it does not also open or move a card. */
+  const swiped = useRef(false);
   const count = slides.length;
   const go = (step: number) => setIndex((i) => (i + step + count) % count);
 
@@ -65,7 +68,8 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
   return (
     <div
-      className="relative mx-auto h-[clamp(210px,26vw,360px)] w-full max-w-[1400px] select-none [perspective:1400px]"
+      // pan-y: the browser keeps vertical scrolling, sideways swipes come here.
+      className="relative mx-auto h-[clamp(210px,26vw,360px)] w-full max-w-[1400px] touch-pan-y select-none [perspective:1400px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => {
@@ -78,7 +82,11 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
         setPaused(false);
         if (start === null) return;
         const dx = e.changedTouches[0].clientX - start;
-        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+        if (Math.abs(dx) > 40) {
+          swiped.current = true;
+          go(dx < 0 ? 1 : -1);
+          setTimeout(() => (swiped.current = false), 350);
+        }
       }}
       aria-roledescription="carousel"
     >
@@ -97,6 +105,10 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
             aria-hidden={!visible}
             tabIndex={visible ? 0 : -1}
             onClick={(e) => {
+              if (swiped.current) {
+                e.preventDefault();
+                return;
+              }
               // A side card first comes to the centre; the centre one opens.
               if (!centre) {
                 e.preventDefault();
@@ -125,7 +137,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
             onClick={() => go(-1)}
             className="absolute left-1 top-1/2 z-30 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur hover:bg-black/70 md:grid lg:left-6"
           >
-            ‹
+            <Chevron dir="left" />
           </button>
           <button
             type="button"
@@ -133,7 +145,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
             onClick={() => go(1)}
             className="absolute right-1 top-1/2 z-30 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur hover:bg-black/70 md:grid lg:right-6"
           >
-            ›
+            <Chevron dir="right" />
           </button>
         </>
       )}

@@ -6,6 +6,7 @@ import { useT } from "@/components/I18nProvider";
 import { Reveal } from "@/components/Reveal";
 import { shapeOf, TemplateCard } from "@/components/TemplateCard";
 import type { Template } from "@/types";
+import { Chevron } from "@/components/Chevron";
 
 export function SectionHeader({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) {
   return (
@@ -28,7 +29,7 @@ function Arrow({ dir, disabled, onClick, label }: { dir: -1 | 1; disabled: boole
       aria-label={label}
       className="hidden size-11 place-items-center rounded-full border border-white/14 bg-white/7 text-[18px] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-[20px] transition hover:border-brand-light/60 hover:bg-white/13 disabled:pointer-events-none disabled:opacity-35 md:grid"
     >
-      <span aria-hidden="true">{dir < 0 ? "←" : "→"}</span>
+      <Chevron dir={dir < 0 ? "left" : "right"} />
     </button>
   );
 }

@@ -49,6 +49,9 @@
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
+  /* iOS Safari sizes the page by its widest content: never let anything make it wider than the screen. */
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
