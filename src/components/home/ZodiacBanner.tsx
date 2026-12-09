@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
+import { zodiacSymbols } from "@/app/zodiac-2027/fonts";
 import { getT } from "@/lib/i18n/server";
 import { SIGNS, ZODIAC_PAGE, ZODIAC_YEAR } from "@/lib/zodiac";
 
@@ -7,14 +8,14 @@ import { SIGNS, ZODIAC_PAGE, ZODIAC_YEAR } from "@/lib/zodiac";
 export async function ZodiacBanner() {
   const { t } = await getT();
   return (
-    <section className="pb-[clamp(40px,6vw,72px)]">
+    <section className={`${zodiacSymbols.variable} pb-[clamp(40px,6vw,72px)]`}>
       <Reveal className="relative overflow-hidden rounded-[32px] border border-amber-200/35 bg-[radial-gradient(120%_140%_at_85%_10%,rgba(247,210,122,0.28),rgba(80,40,140,0.35)_40%,rgba(8,4,24,0.92)_75%)] p-6 shadow-[0_0_80px_rgba(226,169,59,0.18),inset_0_1px_0_rgba(255,246,214,0.25)] sm:p-10">
         {/* The twelve signs, scattered faintly like stars. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
           {SIGNS.map((s, i) => (
             <span
               key={s.id}
-              className="absolute text-amber-200/20"
+              className="zodiac-glyph absolute text-amber-200/20"
               style={{ left: `${52 + ((i * 37) % 44)}%`, top: `${8 + ((i * 53) % 80)}%`, fontSize: `${22 + ((i * 7) % 26)}px` }}
             >
               {s.symbol}
