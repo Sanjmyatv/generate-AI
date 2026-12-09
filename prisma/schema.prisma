@@ -216,6 +216,9 @@ model Generation {
   error        String?
   createdAt    DateTime         @default(now())
   completedAt  DateTime?
+  /// Extra results some generations have, shown on their own page; private to the owner like the generation.
+  /// The 2027 Zodiac Vision keeps its reading here (sign, goals, birthdate, optional name and the Mongolian text).
+  details      Json?
 
   @@index([userId, createdAt])
   @@index([guestId])

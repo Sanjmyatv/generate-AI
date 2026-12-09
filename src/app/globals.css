@@ -179,7 +179,8 @@ body {
   /* Dense variant for the admin portal: same look, smaller. */
   .btn-primary.btn-compact,
   .btn-glass.btn-compact,
-  .btn-danger.btn-compact {
+  .btn-danger.btn-compact,
+  .btn-gold.btn-compact {
     min-height: 36px;
     padding: 8px 16px;
     font-size: 14px;

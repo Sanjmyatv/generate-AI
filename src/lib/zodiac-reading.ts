@@ -169,3 +169,22 @@ export async function writeReading(sign: Sign, goals: GoalId[], age: number): Pr
     return fallbackReading(sign, goals);
   }
 }
+
+/** What a zodiac generation keeps (Generation.details), so its result page can be opened again from History. */
+export interface ZodiacDetails {
+  kind: "zodiac-2027";
+  signId: string;
+  goals: GoalId[];
+  /** "YYYY-MM-DD"; only ever shown to the owner, and on the poster only if they switch it on. */
+  birthdate: string;
+  name: string;
+  reading: ZodiacReading;
+}
+
+export function parseZodiacDetails(value: unknown): ZodiacDetails | null {
+  const d = value as Partial<ZodiacDetails> | null;
+  if (!d || d.kind !== "zodiac-2027" || typeof d.signId !== "string" || typeof d.birthdate !== "string") return null;
+  const reading = cleanReading(d.reading);
+  if (!reading || !Array.isArray(d.goals)) return null;
+  return { kind: "zodiac-2027", signId: d.signId, goals: d.goals, birthdate: d.birthdate, name: typeof d.name === "string" ? d.name : "", reading };
+}

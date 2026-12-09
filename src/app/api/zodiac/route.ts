@@ -5,7 +5,7 @@ import { failGeneration, refreshGeneration } from "@/lib/generations";
 import { submitImageEdit } from "@/lib/higgsfield";
 import { creditsForCostUsd } from "@/lib/pricing";
 import { getPricingConfig } from "@/lib/pricing-settings";
-import { writeReading } from "@/lib/zodiac-reading";
+import { writeReading, type ZodiacDetails } from "@/lib/zodiac-reading";
 import {
   ZODIAC_TEMPLATE_ID,
   ageIn2027,
@@ -105,16 +105,17 @@ class HttpError extends Error {
 }
 
 /**
- * POST /api/zodiac  { uploadId, birthdate: "YYYY-MM-DD", goals: string[1..2], style? }
+ * POST /api/zodiac  { uploadId, birthdate: "YYYY-MM-DD", goals: string[1..2], style?, name? }
  *
  * The sign, age and prompt are worked out here from the birthdate (never by a model). The reading is written now and
- * returned with the generation id; it is not stored, so a person's reading and birthdate stay out of the database.
+ * kept with the generation (private to its owner, like the picture), so /zodiac-2027/<id> can show it again from
+ * History. The log never contains the birthdate, name or reading.
  * The portrait then runs like any image generation (poll /api/status/:id). The first one is free; after that it costs
  * the template's credits and needs an account.
  */
 export async function POST(req: Request) {
   const actor = await getActor({ createGuest: true });
-  let body: { uploadId?: unknown; birthdate?: unknown; goals?: unknown; style?: unknown };
+  let body: { uploadId?: unknown; birthdate?: unknown; goals?: unknown; style?: unknown; name?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -123,6 +124,7 @@ export async function POST(req: Request) {
   const birth = parseBirthdate(body.birthdate);
   const goals = parseGoals(body.goals);
   const style = parseStyle(body.style);
+  const name = typeof body.name === "string" ? body.name.replace(/\s+/g, " ").trim().slice(0, 30) : "";
   if (typeof body.uploadId !== "string" || !birth || !goals) {
     return Response.json({ error: "invalid_request" }, { status: 400 });
   }
@@ -205,10 +207,14 @@ export async function POST(req: Request) {
       }),
       writeReading(sign, goals, ageIn2027(birth)),
     ]);
-    await prisma.generation.update({ where: { id: generation.id }, data: { providerTaskId: taskId, status: "PROCESSING" } });
+    const details: ZodiacDetails = { kind: "zodiac-2027", signId: sign.id, goals, birthdate: body.birthdate as string, name, reading };
+    await prisma.generation.update({
+      where: { id: generation.id },
+      data: { providerTaskId: taskId, status: "PROCESSING", details: details as object },
+    });
     // No birthdate, goals or reading in the log: only what is needed to follow a job.
     console.log(`[zodiac] ${generation.id} submitted (${free ? "free" : "paid"}, ${style})`);
-    return Response.json({ id: generation.id, free, sign: sign.id, reading }, { status: 202 });
+    return Response.json({ id: generation.id, free }, { status: 202 });
   } catch (e) {
     console.error("[zodiac] submit failed", e instanceof Error ? e.message : e);
     await failGeneration(generation.id, "provider_submit_failed"); // refunds a paid one

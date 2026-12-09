@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
 import { ZodiacFlow } from "@/components/zodiac/ZodiacFlow";
 import { ZODIAC_YEAR } from "@/lib/zodiac";
-
-// The poster's display face: bold geometric, with Cyrillic for Mongolian titles.
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin", "cyrillic"],
-  weight: ["600", "700", "800", "900"],
-});
+import { montserrat } from "./fonts";
 
 export const metadata: Metadata = {
   title: `${ZODIAC_YEAR} Зурхайн төсөөлөл — үнэгүй`,
@@ -29,7 +22,7 @@ export default function ZodiacPage() {
           Сэлфи, төрсөн өдөр, зорилгоо оруулаад өөрийн ордод тохирсон хувийн тайлбар, кино мэт постероо аваарай. Эхнийх нь үнэгүй.
         </p>
       </header>
-      <ZodiacFlow displayFont={montserrat.style.fontFamily} />
+      <ZodiacFlow />
     </div>
   );
 }

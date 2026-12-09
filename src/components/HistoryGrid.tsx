@@ -9,6 +9,7 @@ import { useLocale, useT } from "@/components/I18nProvider";
 import { LazyVideo } from "@/components/LazyVideo";
 import { Reveal } from "@/components/Reveal";
 import { formatCredits } from "@/config/pricing";
+import { ZODIAC_PAGE, ZODIAC_TEMPLATE_ID } from "@/lib/zodiac";
 
 export interface HistoryItem {
   id: string;
@@ -160,7 +161,15 @@ export function HistoryGrid({ items }: { items: HistoryItem[] }) {
                       </div>
                     </div>
                   </div>
-                  {g.status !== "COMPLETED" && (
+                  {/* A 2027 Zodiac poster has its own page with the full reading. */}
+                  {g.templateId === ZODIAC_TEMPLATE_ID && g.status !== "FAILED" && (
+                    <div className="mt-1 flex px-1 pb-1">
+                      <Link href={`${ZODIAC_PAGE}/${g.id}`} className="btn-gold btn-compact flex-1">
+                        {g.status === "COMPLETED" ? t("history.details") : t("history.viewProgress")}
+                      </Link>
+                    </div>
+                  )}
+                  {g.status !== "COMPLETED" && !(g.templateId === ZODIAC_TEMPLATE_ID && g.status !== "FAILED") && (
                     <div className="mt-1 flex px-1 pb-1">
                       {g.status === "FAILED" ? (
                         <Link href={`/templates/${g.templateId}`} className="btn-glass btn-compact flex-1">

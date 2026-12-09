@@ -210,6 +210,7 @@ export const en = {
   "zodiac.banner.title": "Your 2027 star year",
   "zodiac.banner.text": "Upload a selfie and your birthday: get a personal 2027 zodiac reading and a cinematic poster made of you.",
   "zodiac.banner.cta": "Try it free",
+  "history.details": "View details",
   "profile.title": "Profile",
   "profile.loginPrompt": "Log in to see your credits and creations.",
   "profile.name": "Name",
