@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { adjustUserCreditsAction } from "@/app/actions/admin-users";
 import { prisma } from "@/lib/db";
-import { getUserStats, MAX_ADJUSTMENT } from "@/lib/user-stats";
+import { getUserStats, getZodiacStats, MAX_ADJUSTMENT } from "@/lib/user-stats";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -39,8 +39,9 @@ export default async function UsersPage({
       }
     : {};
 
-  const [stats, matching, users] = await Promise.all([
+  const [stats, zodiac, matching, users] = await Promise.all([
     getUserStats(),
+    getZodiacStats(),
     prisma.user.count({ where }),
     prisma.user.findMany({
       where,
@@ -97,6 +98,25 @@ export default async function UsersPage({
         ))}
       </div>
       <p className="mt-2 text-xs text-foreground/50">Test accounts are not counted.</p>
+
+      <section className="mt-6 rounded-2xl border border-amber-200/30 bg-amber-200/5 p-4">
+        <h2 className="font-semibold">2027 Zodiac Vision</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: "People who used it", value: zodiac.people, note: `${zodiac.signedIn} signed in · ${zodiac.guests} guests` },
+            { label: "Posters made", value: zodiac.posters, note: `${zodiac.lastWeek} started in the last 7 days` },
+            { label: "Free posters", value: zodiac.free, note: `${zodiac.paid} paid with credits` },
+            { label: "Failed (refunded)", value: zodiac.failed, note: "not counted above" },
+          ].map((s) => (
+            <div key={s.label} className="rounded-xl border border-foreground/10 p-3">
+              <p className="text-2xl font-bold tabular-nums">{s.value.toLocaleString("en-US")}</p>
+              <p className="text-xs text-foreground/70">{s.label}</p>
+              <p className="mt-0.5 text-[11px] text-foreground/45">{s.note}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-foreground/50">Your admin and test accounts are not counted. A guest is one browser.</p>
+      </section>
 
       {notice && NOTICES[notice] && (
         <p className="mt-4 rounded-xl border border-foreground/20 p-3 text-sm">
