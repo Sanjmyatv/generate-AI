@@ -4,7 +4,7 @@ import { Prisma, type User } from "@/generated/prisma/client";
 import { SIGNUP_BONUS_CREDITS } from "@/config/pricing";
 import { hashPassword, verifyPassword } from "@/lib/password";
 
-export type OAuthProvider = "google";
+export type OAuthProvider = "google" | "facebook";
 
 interface OAuthIdentity {
   provider: OAuthProvider;
@@ -14,8 +14,8 @@ interface OAuthIdentity {
   name?: string | null;
 }
 
-function providerIdentity(_provider: OAuthProvider, id: string) {
-  return { googleId: id };
+function providerIdentity(provider: OAuthProvider, id: string) {
+  return provider === "facebook" ? { facebookId: id } : { googleId: id };
 }
 
 function newPublicId() {

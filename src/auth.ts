@@ -1,11 +1,12 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Facebook from "next-auth/providers/facebook";
 import Google from "next-auth/providers/google";
 import type { Provider } from "next-auth/providers";
 import { findOrCreateUser, verifyPasswordLogin, type OAuthProvider } from "@/lib/users";
 
 /**
- * People can sign in with Google or an email and password. Email login is on by
+ * People can sign in with Google, Facebook or an email and password. Email login is on by
  * default; set ENABLE_EMAIL_LOGIN=0 to turn it off. An account made with a password and one
  * made with Google share a user when the (verified) email matches.
  */
@@ -18,7 +19,7 @@ if (!process.env.AUTH_URL && publicUrl && /^https?:\/\/[^/\s]+/i.test(publicUrl)
   process.env.AUTH_URL = publicUrl.replace(/\/+$/, "");
 }
 
-// Google is only enabled when its credentials exist.
+// Google and Facebook are only enabled when their credentials exist.
 const providers: Provider[] = [];
 if (emailLoginEnabled) {
   providers.push(
@@ -31,10 +32,14 @@ if (emailLoginEnabled) {
     }),
   );
 }
-if (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) providers.push(Google);
+const googleOn = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
+const facebookOn = Boolean(process.env.AUTH_FACEBOOK_ID && process.env.AUTH_FACEBOOK_SECRET);
+if (googleOn) providers.push(Google);
+if (facebookOn) providers.push(Facebook);
 
 export const enabledProviders: OAuthProvider[] = [
-  ...(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET ? (["google"] as const) : []),
+  ...(googleOn ? (["google"] as const) : []),
+  ...(facebookOn ? (["facebook"] as const) : []),
 ];
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -45,12 +50,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async jwt({ token, account, profile, user }) {
       // `account` is only present on the sign-in request itself.
-      if (account && profile && account.provider === "google") {
+      if (account && profile && (account.provider === "google" || account.provider === "facebook")) {
         const dbUser = await findOrCreateUser({
           provider: account.provider,
           providerAccountId: account.providerAccountId,
+          // Many Facebook accounts are made with a phone number and share no email at all.
           email: profile.email,
-          emailVerified: String(profile.email_verified) === "true",
+          // Facebook only hands out an address its owner has confirmed; Google says so per account.
+          emailVerified: account.provider === "facebook" ? Boolean(profile.email) : String(profile.email_verified) === "true",
           name: user?.name ?? profile.name,
         });
         token.uid = dbUser.id;
