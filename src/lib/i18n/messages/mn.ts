@@ -101,7 +101,7 @@ export const mn: Messages = {
   // Pricing page and plans
   "pricing.title": "Кредит авах",
   "pricing.intro":
-    "Кредитээ нэг удаа худалдаж аваад дурын видео, зурагт зарцуул. 1 кредит = 100₮. Google-ээр шинээр бүртгүүлсэн хэрэглэгч {bonus} кредит үнэгүй авна.",
+    "Кредитээ нэг удаа худалдаж аваад дурын видео, зурагт зарцуул. 1 кредит = 100₮. Facebook эсвэл Google-ээр шинээр бүртгүүлсэн хэрэглэгч {bonus} кредит үнэгүй авна.",
   "plans.popular": "Хамгийн их сонгогддог",
   "plans.credits": "{amount} кредит",
   "plans.buy": "Худалдан авах",
@@ -143,7 +143,7 @@ export const mn: Messages = {
 
   // Log in, sign up, passwords
   "login.title": "Нэвтрэх эсвэл бүртгүүлэх",
-  "login.desc": "Google-ээр үргэлжлүүл, эсвэл имэйлээ ашигла. Google-ээр шинээр бүртгүүлэгч {bonus} кредит үнэгүй авна.",
+  "login.desc": "Facebook эсвэл Google-ээр үргэлжлүүл, эсвэл имэйлээ ашигла. Facebook, Google-ээр шинээр бүртгүүлэгч {bonus} кредит үнэгүй авна.",
   "login.termsPre": "Үргэлжлүүлснээр та ",
   "login.terms": "Үйлчилгээний нөхцөл",
   "login.termsAnd": " болон ",
@@ -152,6 +152,7 @@ export const mn: Messages = {
   "login.notNow": "Одоохондоо болих",
   "login.close": "Хаах",
   "login.google": "Google-ээр үргэлжлүүлэх",
+  "login.facebook": "Facebook-ээр үргэлжлүүлэх",
   "login.notSetUp": "(хараахан тохируулаагүй)",
   "login.orEmail": "эсвэл имэйлээ ашигла",
   "email.email": "Имэйл",
@@ -171,7 +172,7 @@ export const mn: Messages = {
     "Энэ имэйлтэй бүртгэл нууц үгтэй бол сэргээх холбоос илгээлээ. Холбоос нэг удаа ажиллаж, 1 цагийн дараа хүчингүй болно.",
   "forgot.spam": "Ирсэн имэйл харагдахгүй байна уу? Спам хавтсаа шалгана уу.",
   "forgot.back": "Нүүр хуудас руу буцах",
-  "forgot.off": "Имэйлээр нэвтрэх идэвхгүй байна. Оронд нь Google-ээр үргэлжлүүлнэ үү.",
+  "forgot.off": "Имэйлээр нэвтрэх идэвхгүй байна. Оронд нь Facebook эсвэл Google-ээр үргэлжлүүлнэ үү.",
   "reset.meta": "Шинэ нууц үг сонгох",
   "reset.title": "Шинэ нууц үг сонгох",
   "reset.newPassword": "Шинэ нууц үг (дор хаяж 8 тэмдэгт)",
@@ -181,7 +182,7 @@ export const mn: Messages = {
   "reset.newLink": "Шинэ холбоос авах",
 
   // Messages from the server's sign-in actions
-  "err.emailOffGoogle": "Имэйлээр нэвтрэх идэвхгүй байна. Google-ээр үргэлжлүүлнэ үү.",
+  "err.emailOffGoogle": "Имэйлээр нэвтрэх идэвхгүй байна. Facebook эсвэл Google-ээр үргэлжлүүлнэ үү.",
   "err.emailOff": "Имэйлээр нэвтрэх идэвхгүй байна.",
   "err.invalidEmail": "Зөв имэйл хаяг оруулна уу.",
   "err.weakPassword": "Нууц үг дор хаяж {min} тэмдэгттэй байх ёстой.",
@@ -201,6 +202,8 @@ export const mn: Messages = {
   "mail.reset.ignore": "Хэрэв энэ та биш бол энэ имэйлийг үл тоомсорлоорой. Таны нууц үг өөрчлөгдөхгүй.",
   "mail.google.subject": "zyro.ai-д Google-ээр нэвтэрнэ үү",
   "mail.google.body": "Таны бүртгэл нууц үг ашигладаггүй: Google-ээр нэвтэрдэг. zyro.ai-г нээгээд яг энэ имэйл хаягаараа \u201cGoogle-ээр үргэлжлүүлэх\u201d товчийг дарна уу.",
+  "mail.facebook.subject": "zyro.ai-д Facebook-ээр нэвтэрнэ үү",
+  "mail.facebook.body": "Таны бүртгэл нууц үг ашигладаггүй: Facebook-ээр нэвтэрдэг. zyro.ai-г нээгээд \u201cFacebook-ээр үргэлжлүүлэх\u201d товчийг дарна уу.",
   "mail.google.action": "zyro.ai руу орох",
 
   // Profile
@@ -319,7 +322,7 @@ export const mn: Messages = {
   "qpay.select.pay": "QPay-ээр төлөх",
   "qpay.select.notNow": "Одоохондоо болих",
   "qpay.login.title": "Кредит авахын тулд нэвтэрнэ үү",
-  "qpay.login.desc": "Кредит таны бүртгэлд хадгалагдана. Google эсвэл имэйлээрээ нэвтэрч, багцаа дахин сонгоно уу.",
+  "qpay.login.desc": "Кредит таны бүртгэлд хадгалагдана. Facebook, Google эсвэл имэйлээрээ нэвтэрч, багцаа дахин сонгоно уу.",
 
   // Generate flow
   "gen.stage1": "Зураг боловсруулж байна...",

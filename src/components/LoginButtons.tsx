@@ -28,10 +28,25 @@ function GoogleIcon() {
   );
 }
 
-const BUTTONS: { id: SocialProvider; Icon: () => React.ReactElement }[] = [{ id: "google", Icon: GoogleIcon }];
+function FacebookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0">
+      <circle cx="12" cy="12" r="12" fill="#1877F2" />
+      <path
+        fill="#fff"
+        d="M16.67 15.47 17.2 12h-3.33V9.75c0-.95.47-1.88 1.95-1.88h1.51V4.92s-1.37-.23-2.68-.23c-2.74 0-4.53 1.66-4.53 4.66V12H7.08v3.47h3.04V24a12.1 12.1 0 0 0 3.75 0v-8.53h2.8z"
+      />
+    </svg>
+  );
+}
+
+const BUTTONS: { id: SocialProvider; Icon: () => React.ReactElement; label: "login.google" | "login.facebook" }[] = [
+  { id: "facebook", Icon: FacebookIcon, label: "login.facebook" },
+  { id: "google", Icon: GoogleIcon, label: "login.google" },
+];
 
 /**
- * Sign in with Google. The button always shows; if its credentials aren't set on the server
+ * Sign in with Facebook or Google. Facebook shows once AUTH_FACEBOOK_ID/SECRET are set; Google always shows; if its credentials aren't set on the server
  * it is disabled and says so. Below it is the email + password form (log in, or create an
  * account), unless ENABLE_EMAIL_LOGIN=0.
  */
@@ -41,8 +56,10 @@ export function LoginButtons({ redirectTo }: { redirectTo: string }) {
 
   return (
     <div className="space-y-3">
-      {BUTTONS.map(({ id, Icon }) => {
+      {BUTTONS.map(({ id, Icon, label }) => {
         const available = providers.includes(id);
+        // Facebook stays hidden until it's set up; Google always shows (disabled when it isn't).
+        if (!available && id === "facebook") return null;
         return (
           <form key={id} action={() => signInWithProvider(id, redirectTo)}>
             <button
@@ -51,7 +68,7 @@ export function LoginButtons({ redirectTo }: { redirectTo: string }) {
               className="btn-glass flex w-full items-center justify-center gap-3 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none"
             >
               <Icon />
-              {t("login.google")}
+              {t(label)}
               {!available && <span className="text-xs font-normal text-muted">{t("login.notSetUp")}</span>}
             </button>
           </form>

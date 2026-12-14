@@ -103,7 +103,7 @@ export const en = {
   // Pricing page and plans
   "pricing.title": "Pricing",
   "pricing.intro":
-    "Buy credits once and spend them on any video or image. 1 credit = 100₮. New Google accounts get {bonus} free credits.",
+    "Buy credits once and spend them on any video or image. 1 credit = 100₮. New Facebook or Google accounts get {bonus} free credits.",
   "plans.popular": "Most Popular",
   "plans.credits": "{amount} credits",
   "plans.buy": "Buy Now",
@@ -145,7 +145,7 @@ export const en = {
 
   // Log in, sign up, passwords
   "login.title": "Log in or sign up",
-  "login.desc": "Continue with Google, or use your email. New Google accounts start with {bonus} free credits.",
+  "login.desc": "Continue with Facebook or Google, or use your email. New Facebook or Google accounts start with {bonus} free credits.",
   "login.termsPre": "By continuing, you agree to our ",
   "login.terms": "Terms of Service",
   "login.termsAnd": " and ",
@@ -154,6 +154,7 @@ export const en = {
   "login.notNow": "Not now",
   "login.close": "Close",
   "login.google": "Continue with Google",
+  "login.facebook": "Continue with Facebook",
   "login.notSetUp": "(not set up yet)",
   "login.orEmail": "or use your email",
   "email.email": "Email",
@@ -173,7 +174,7 @@ export const en = {
     "If an account with that email uses a password, we have sent a link to reset it. It works once and expires in 1 hour.",
   "forgot.spam": "Nothing in your inbox? Check your spam folder.",
   "forgot.back": "Back to home",
-  "forgot.off": "Email login is turned off. Continue with Google instead.",
+  "forgot.off": "Email login is turned off. Continue with Facebook or Google instead.",
   "reset.meta": "Choose a new password",
   "reset.title": "Choose a new password",
   "reset.newPassword": "New password (at least 8 characters)",
@@ -183,7 +184,7 @@ export const en = {
   "reset.newLink": "Get a new link",
 
   // Messages from the server's sign-in actions
-  "err.emailOffGoogle": "Email login is turned off. Continue with Google.",
+  "err.emailOffGoogle": "Email login is turned off. Continue with Facebook or Google.",
   "err.emailOff": "Email login is turned off.",
   "err.invalidEmail": "Please enter a valid email address.",
   "err.weakPassword": "Your password must be at least {min} characters.",
@@ -203,6 +204,8 @@ export const en = {
   "mail.reset.ignore": "If this wasn't you, you can ignore this email: your password stays the same.",
   "mail.google.subject": "Sign in to zyro.ai with Google",
   "mail.google.body": "Your account doesn't use a password: it signs in with Google. Open zyro.ai and press \u201cContinue with Google\u201d, using this same email address.",
+  "mail.facebook.subject": "Sign in to zyro.ai with Facebook",
+  "mail.facebook.body": "Your account doesn't use a password: it signs in with Facebook. Open zyro.ai and press \u201cContinue with Facebook\u201d.",
   "mail.google.action": "Go to zyro.ai",
 
   // Profile
@@ -321,7 +324,7 @@ export const en = {
   "qpay.select.pay": "Pay with QPay",
   "qpay.select.notNow": "Not now",
   "qpay.login.title": "Log in to buy credits",
-  "qpay.login.desc": "Credits belong to your account. Log in with Google or your email, then choose your pack again.",
+  "qpay.login.desc": "Credits belong to your account. Log in with Facebook, Google or your email, then choose your pack again.",
 
   // Generate flow
   "gen.stage1": "Processing your photo...",

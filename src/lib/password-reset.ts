@@ -35,11 +35,13 @@ export async function requestPasswordReset(emailInput: unknown, baseUrl: string,
       data: { userId: user.id, tokenHash: hashToken(randomBytes(32).toString("base64url")), expiresAt: new Date(), usedAt: new Date() },
     });
     const site = `${baseUrl}/`;
+    // Remind them of the button they actually use.
+    const via = !user.googleId && user.facebookId ? "facebook" : "google";
     await sendEmail({
       to: email,
-      subject: t("mail.google.subject"),
-      text: `${t("mail.reset.intro")}\n\n${t("mail.google.body")}\n${site}\n\n${t("mail.reset.ignore")}`,
-      html: `<p>${t("mail.reset.intro")}</p><p>${t("mail.google.body")}</p><p><a href="${site}">${t("mail.google.action")}</a></p><p>${t("mail.reset.ignore")}</p>`,
+      subject: t(`mail.${via}.subject`),
+      text: `${t("mail.reset.intro")}\n\n${t(`mail.${via}.body`)}\n${site}\n\n${t("mail.reset.ignore")}`,
+      html: `<p>${t("mail.reset.intro")}</p><p>${t(`mail.${via}.body`)}</p><p><a href="${site}">${t("mail.google.action")}</a></p><p>${t("mail.reset.ignore")}</p>`,
     });
     return;
   }

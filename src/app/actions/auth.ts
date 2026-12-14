@@ -13,7 +13,7 @@ function safePath(path: string) {
   return path.startsWith("/") && !path.startsWith("//") ? path : "/";
 }
 
-export async function signInWithProvider(provider: "google", redirectTo: string) {
+export async function signInWithProvider(provider: "google" | "facebook", redirectTo: string) {
   await signIn(provider, { redirectTo: safePath(redirectTo) });
 }
 

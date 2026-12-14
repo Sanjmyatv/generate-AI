@@ -26,7 +26,7 @@ export default async function ProfilePage() {
     );
   }
 
-  const methods = [user.googleId && "Google", user.appleId && "Apple", user.passwordHash && t("profile.method.password")].filter(
+  const methods = [user.googleId && "Google", user.facebookId && "Facebook", user.appleId && "Apple", user.passwordHash && t("profile.method.password")].filter(
     Boolean,
   );
 

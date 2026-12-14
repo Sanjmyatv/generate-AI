@@ -7,8 +7,8 @@ import { LoginButtons } from "@/components/LoginButtons";
 import { SIGNUP_BONUS_CREDITS, formatCredits } from "@/config/pricing";
 
 /**
- * The log in / sign up dialog: dark glass, Google or email. A new account is created
- * the first time someone continues with Google or signs up with an email.
+ * The log in / sign up dialog: dark glass, Facebook, Google or email. A new account is created
+ * the first time someone continues with Facebook or Google or signs up with an email.
  */
 export function LoginModal({
   redirectTo,
