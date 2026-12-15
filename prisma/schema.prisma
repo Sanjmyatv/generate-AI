@@ -350,6 +350,10 @@ model Visit {
   /// A link's ?src= tag, or "facebook", "instagram", "tiktok", "google", "direct", "site-<host>"…
   source      String
   landingPath String
+  /// "mobile", "tablet" or "desktop", from the browser's user agent.
+  device      String?
+  /// Two-letter country code from Cloudflare's CF-IPCountry header (no IP address is kept).
+  country     String?
   /// Set when the visitor was already signed in.
   userId      String?
   createdAt   DateTime @default(now())

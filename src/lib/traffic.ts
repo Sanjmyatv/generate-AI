@@ -80,3 +80,86 @@ export async function getTrafficReport(days: number | null): Promise<TrafficRepo
   );
   return { sources, pages: pageRows, totals };
 }
+
+/** Mongolia's offset from UTC (no daylight saving), so "today" and each day start at local midnight. */
+const UB_OFFSET = "8 hours";
+
+export interface DayPoint {
+  /** YYYY-MM-DD in Ulaanbaatar time. */
+  date: string;
+  visitors: number;
+  visits: number;
+}
+
+export interface VisitorOverview {
+  /** Visits that started in the last 30 minutes. */
+  activeNow: number;
+  today: { visitors: number; visits: number };
+  week: { visitors: number; visits: number };
+  month: { visitors: number; visits: number };
+  /** One point per day over the chosen period (at most 90 days), oldest first, days without visits included. */
+  daily: DayPoint[];
+  /** Over the chosen period: share of unique visitors per device and per country. */
+  devices: { name: string; visitors: number }[];
+  countries: { name: string; visitors: number }[];
+  /** Over the chosen period: visitors seen for the first time in it vs seen before it. */
+  newVisitors: number;
+  returningVisitors: number;
+}
+
+/** Google-Analytics-style headline numbers for the Traffic page. Visits are the first page of a browsing session. */
+export async function getVisitorOverview(days: number | null): Promise<VisitorOverview> {
+  const now = Date.now();
+  const chartDays = Math.min(days ?? 90, 90);
+  const from = days ? new Date(now - days * 86_400_000) : new Date(0);
+  const chartFrom = new Date(now - chartDays * 86_400_000);
+  const ago = (ms: number) => new Date(now - ms);
+
+  const counts = (since: Date) => prisma.$queryRaw<{ visitors: number; visits: number }[]>`
+    SELECT COUNT(DISTINCT "visitorId")::int AS "visitors", COUNT(*)::int AS "visits" FROM "Visit" WHERE "createdAt" >= ${since}`;
+
+  const [active, today, week, month, daily, devices, countries, firstSeen] = await Promise.all([
+    prisma.visit.count({ where: { createdAt: { gte: ago(30 * 60_000) } } }),
+    prisma.$queryRaw<{ visitors: number; visits: number }[]>`
+      SELECT COUNT(DISTINCT "visitorId")::int AS "visitors", COUNT(*)::int AS "visits" FROM "Visit"
+      WHERE ("createdAt" + ${UB_OFFSET}::interval)::date = (NOW() AT TIME ZONE 'UTC' + ${UB_OFFSET}::interval)::date`,
+    counts(ago(7 * 86_400_000)),
+    counts(ago(30 * 86_400_000)),
+    prisma.$queryRaw<{ day: string; visitors: number; visits: number }[]>`
+      SELECT to_char(("createdAt" + ${UB_OFFSET}::interval)::date, 'YYYY-MM-DD') AS "day",
+             COUNT(DISTINCT "visitorId")::int AS "visitors", COUNT(*)::int AS "visits"
+      FROM "Visit" WHERE "createdAt" >= ${chartFrom} GROUP BY 1 ORDER BY 1`,
+    prisma.$queryRaw<{ name: string; visitors: number }[]>`
+      SELECT COALESCE("device", 'unknown') AS "name", COUNT(DISTINCT "visitorId")::int AS "visitors"
+      FROM "Visit" WHERE "createdAt" >= ${from} GROUP BY 1 ORDER BY 2 DESC`,
+    prisma.$queryRaw<{ name: string; visitors: number }[]>`
+      SELECT COALESCE("country", 'unknown') AS "name", COUNT(DISTINCT "visitorId")::int AS "visitors"
+      FROM "Visit" WHERE "createdAt" >= ${from} GROUP BY 1 ORDER BY 2 DESC LIMIT 12`,
+    prisma.$queryRaw<{ fresh: number; returning: number }[]>`
+      SELECT COUNT(*) FILTER (WHERE "first" >= ${from})::int AS "fresh", COUNT(*) FILTER (WHERE "first" < ${from})::int AS "returning"
+      FROM (SELECT "visitorId", MIN("createdAt") AS "first", MAX("createdAt") AS "last" FROM "Visit" GROUP BY "visitorId") v
+      WHERE "last" >= ${from}`,
+  ]);
+
+  // Fill in days without visits so the chart has no gaps.
+  const byDay = new Map(daily.map((d) => [d.day, d]));
+  const points: DayPoint[] = [];
+  const ubToday = new Date(now + 8 * 3_600_000);
+  for (let i = chartDays - 1; i >= 0; i--) {
+    const date = new Date(ubToday.getTime() - i * 86_400_000).toISOString().slice(0, 10);
+    const d = byDay.get(date);
+    points.push({ date, visitors: d?.visitors ?? 0, visits: d?.visits ?? 0 });
+  }
+
+  return {
+    activeNow: active,
+    today: today[0] ?? { visitors: 0, visits: 0 },
+    week: week[0] ?? { visitors: 0, visits: 0 },
+    month: month[0] ?? { visitors: 0, visits: 0 },
+    daily: points,
+    devices,
+    countries,
+    newVisitors: firstSeen[0]?.fresh ?? 0,
+    returningVisitors: firstSeen[0]?.returning ?? 0,
+  };
+}
