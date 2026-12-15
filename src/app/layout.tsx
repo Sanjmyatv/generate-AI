@@ -8,6 +8,7 @@ import { I18nProvider } from "@/components/I18nProvider";
 import { Nav } from "@/components/Nav";
 import { NewYearBar } from "@/components/NewYearBar";
 import { SiteMotion } from "@/components/SiteMotion";
+import { VisitTracker } from "@/components/VisitTracker";
 import { MESSAGES } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { getUserById } from "@/lib/users";
@@ -95,6 +96,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
         <SiteMotion />
+        <VisitTracker />
         <I18nProvider locale={locale} messages={MESSAGES[locale]}>
           <AuthConfigProvider value={{ providers: enabledProviders, emailLogin: emailLoginEnabled }}>
             {holidaySeason() && <NewYearBar zodiacLink={process.env.ZODIAC_BANNER === "1" ? "/zodiac-2027" : null} />}

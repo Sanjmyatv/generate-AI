@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { Prisma, type User } from "@/generated/prisma/client";
 import { SIGNUP_BONUS_CREDITS } from "@/config/pricing";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { signupAttribution } from "@/lib/tracking";
 
 export type OAuthProvider = "google" | "facebook";
 
@@ -74,10 +75,12 @@ export async function findOrCreateUser(identity: OAuthIdentity) {
     }
   }
 
+  const attribution = await signupAttribution();
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const created = await prisma.user.create({
         data: {
+          ...attribution,
           publicId: newPublicId(),
           name,
           // An unverified email must not claim the unique email slot.
@@ -124,9 +127,10 @@ export async function createPasswordUser(emailInput: unknown, password: unknown)
   if (await prisma.user.findUnique({ where: { email } })) return { ok: false, error: "email_taken" };
 
   const passwordHash = await hashPassword(password);
+  const attribution = await signupAttribution();
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      await prisma.user.create({ data: { publicId: newPublicId(), name: email, email, passwordHash } });
+      await prisma.user.create({ data: { ...attribution, publicId: newPublicId(), name: email, email, passwordHash } });
       return { ok: true };
     } catch (e) {
       if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;

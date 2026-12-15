@@ -70,6 +70,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <Link href="/admin/users" className="btn-glass btn-compact">
             Users detail
           </Link>
+          <Link href="/admin/traffic" className="btn-glass btn-compact">
+            Traffic
+          </Link>
           <Link href="/admin/categories" className="btn-glass btn-compact">
             Categories
           </Link>

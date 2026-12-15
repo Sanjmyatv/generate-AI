@@ -58,6 +58,11 @@ model User {
   credits   Decimal  @default(0) @db.Decimal(10, 2)
   /// When the free signup credits were granted; null until then, so they are only given once.
   signupBonusAt DateTime?
+  /// Where this person came from when they signed up: a link's ?src= tag or "facebook", "tiktok", "direct"…
+  /// (see src/lib/tracking.ts). Null for accounts made before tracking existed.
+  signupSource String?
+  /// The anonymous visitor id of the browser they signed up in, to join their earlier visits.
+  visitorId String?
   createdAt DateTime @default(now())
 
   generations Generation[]
@@ -335,4 +340,20 @@ model PricingSetting {
   /// Higgsfield's list price per second of 480p video (what we would pay without our discount); only for the risk line.
   listUsdPerSecond Decimal @default(0.10667) @db.Decimal(8, 5)
   updatedAt       DateTime @updatedAt
+}
+
+/// The first page of a visit and where it came from (src/lib/tracking.ts). Admins and test accounts are not recorded.
+model Visit {
+  id          String   @id @default(cuid())
+  /// Anonymous random id from the visitor's cookie; no IP address or personal data is stored.
+  visitorId   String
+  /// A link's ?src= tag, or "facebook", "instagram", "tiktok", "google", "direct", "site-<host>"…
+  source      String
+  landingPath String
+  /// Set when the visitor was already signed in.
+  userId      String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([visitorId, source, createdAt])
 }
