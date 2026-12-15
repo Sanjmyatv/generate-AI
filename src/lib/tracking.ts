@@ -47,6 +47,13 @@ const APPS: [RegExp, string][] = [
 
 const BOTS = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|monitor|curl|wget|python|node-fetch/i;
 
+/** Phone, tablet or computer, from the user agent. */
+export function deviceOf(userAgent: string): "mobile" | "tablet" | "desktop" {
+  if (/iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(userAgent)) return "tablet";
+  if (/Mobi|iPhone|iPod|Android|Windows Phone|IEMobile|Opera Mini/i.test(userAgent)) return "mobile";
+  return "desktop";
+}
+
 export function isBot(userAgent: string) {
   return !userAgent || BOTS.test(userAgent);
 }

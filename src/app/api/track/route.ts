@@ -1,6 +1,12 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import { DIRECT, isBot, rememberVisit, visitSource } from "@/lib/tracking";
+import { DIRECT, deviceOf, isBot, rememberVisit, visitSource } from "@/lib/tracking";
+
+/** Cloudflare's two-letter country code; "XX" (unknown) and "T1" (Tor) are dropped. */
+function countryOf(value: string | null) {
+  const code = value?.trim().toUpperCase() ?? "";
+  return /^[A-Z]{2}$/.test(code) && code !== "XX" && code !== "T1" ? code : null;
+}
 
 /** A visit from the same browser and source within this long counts once. */
 const SAME_VISIT_MS = 30 * 60 * 1000;
@@ -37,7 +43,14 @@ export async function POST(req: Request) {
     });
     if (!recent) {
       await prisma.visit.create({
-        data: { visitorId, source: source === DIRECT ? DIRECT : source, landingPath: path, userId },
+        data: {
+          visitorId,
+          source: source === DIRECT ? DIRECT : source,
+          landingPath: path,
+          userId,
+          device: deviceOf(userAgent),
+          country: countryOf(req.headers.get("cf-ipcountry")),
+        },
       });
     }
   } catch (e) {
