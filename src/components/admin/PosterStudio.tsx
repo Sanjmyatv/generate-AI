@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  checkHiggsfieldAction,
   editPosterAction,
+  type CheckRow,
   posterCostAction,
   posterStatusAction,
   startPostersAction,
@@ -136,6 +138,18 @@ export function PosterStudio() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const round = useRef(0);
+  const [check, setCheck] = useState<CheckRow[] | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  async function runCheck() {
+    setChecking(true);
+    setCheck(null);
+    const rows = await checkHiggsfieldAction(product?.id ?? logo?.id ?? null).catch(() => [
+      { label: "Check", ok: false, detail: "Could not run the check." },
+    ]);
+    setCheck(rows);
+    setChecking(false);
+  }
 
   const input: PosterInput = useMemo(
     () => ({
@@ -348,7 +362,15 @@ export function PosterStudio() {
             </p>
           </div>
         ) : (
-          <p className="text-sm text-foreground/60">{costNote}</p>
+          <div className="space-y-1 text-sm text-foreground/60">
+            <p>{costNote}</p>
+            {costNote && costNote !== "Working out the price…" && (
+              <p className="text-xs">
+                You can still generate. Higgsfield lists Marketing Studio images at $0.0126–$0.7219 each; the real cost shows in
+                your Higgsfield requests.
+              </p>
+            )}
+          </div>
         )}
       </Step>
 
@@ -360,6 +382,29 @@ export function PosterStudio() {
           <span className="text-xs text-foreground/50">Model: Marketing Studio 2.5 Sunburst, High quality. About 1 minute.</span>
         </div>
         {error && <p className="text-sm text-red-400">{error}</p>}
+        <details className="rounded-xl border border-foreground/15 p-3 text-sm">
+          <summary className="cursor-pointer text-foreground/70">Generation fails? Check Higgsfield</summary>
+          <p className="mt-2 text-xs text-foreground/60">
+            Sends 6 small test images (1K, mostly Low quality: roughly $0.10–0.50 in all), each changing one setting, and shows
+            which one Higgsfield rejects. Upload a product photo first so the photo cases use it.
+          </p>
+          <button type="button" className="btn-glass btn-compact mt-2" disabled={checking} onClick={runCheck}>
+            {checking ? "Checking… (up to a minute)" : "Run the check"}
+          </button>
+          {check && (
+            <table className="mt-3 w-full text-xs">
+              <tbody>
+                {check.map((r) => (
+                  <tr key={r.label} className="border-t border-foreground/10">
+                    <td className="py-1.5 pr-2">{r.ok ? "✅" : "❌"}</td>
+                    <td className="py-1.5 pr-2">{r.label}</td>
+                    <td className="py-1.5 text-foreground/60">{r.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </details>
       </Step>
 
       {jobs.length > 0 && (
