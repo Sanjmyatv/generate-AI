@@ -44,8 +44,7 @@ export async function posterCostAction(
   const invalid = validatePosterInput(input);
   if (invalid) return { ok: false, error: invalid };
   try {
-    const base = baseUrlFromHeaders(await headers());
-    const imageUrls = input.uploadIds.length ? await imageUrlsFor(input.uploadIds) : [`${base}/brand/z-emblem.png`];
+    const imageUrls = await imageUrlsFor(input.uploadIds);
     const usdEach = await estimateImageEditUsd({
       imageUrls,
       prompt: posterPrompt(input, 0),

@@ -202,7 +202,8 @@ export async function submitImageEdit(input: SubmitImageEditInput): Promise<stri
     method: "POST",
     body: JSON.stringify({
       prompt: input.prompt,
-      image_urls: input.imageUrls,
+      // Higgsfield fails (500) on an empty list: a text-only poster sends no image_urls at all.
+      ...(input.imageUrls.length ? { image_urls: input.imageUrls } : {}),
       quality: input.quality ?? "high",
       resolution: input.resolution ?? "1k",
       aspect_ratio: input.aspectRatio ?? "auto",
@@ -280,7 +281,7 @@ export function estimateMotionTransferUsd(input: SubmitMotionTransferInput) {
 export function estimateImageEditUsd(input: SubmitImageEditInput) {
   return estimateUsd(imageModelPath(input.model), {
     prompt: input.prompt,
-    image_urls: input.imageUrls,
+    ...(input.imageUrls.length ? { image_urls: input.imageUrls } : {}),
     quality: input.quality ?? "high",
     resolution: input.resolution ?? "1k",
     aspect_ratio: input.aspectRatio ?? "auto",
