@@ -1,5 +1,5 @@
 import type { Template as DbTemplate } from "@/generated/prisma/client";
-import { parseGenjutsuConfig, parseMarketingImageConfig } from "@/lib/higgsfield";
+import { IMAGE_MODELS, parseGenjutsuConfig, parseMarketingImageConfig } from "@/lib/higgsfield";
 import { ratioSettings } from "@/lib/ratio";
 import { parseSeedanceConfig } from "@/lib/seedance";
 
@@ -113,6 +113,8 @@ export interface TemplateFormValues {
   generateAudio: boolean;
   imageResolution: string;
   imageQuality: string;
+  /** The Marketing Studio model (see IMAGE_MODELS). */
+  imageModel: string;
   /** The ratio of a fixed-ratio image template (used only when imageRatioMode is "fixed"). */
   imageAspect: string;
   /** "auto" follows the source photo (recommended); "fixed" always uses imageAspect. */
@@ -162,6 +164,7 @@ export function defaultFormValues(): TemplateFormValues {
     generateAudio: true,
     imageResolution: "1k",
     imageQuality: "low",
+    imageModel: "alpha",
     imageAspect: "1:1",
     imageRatioMode: "auto",
     ratioSourcePhoto: "1",
@@ -220,6 +223,7 @@ export function templateToFormValues(t: DbTemplate & { categories: { categoryId:
   if (isImageEngine(engine)) {
     v.imageResolution = str(config.resolution) || v.imageResolution;
     v.imageQuality = str(config.quality) || v.imageQuality;
+    v.imageModel = str(config.model) || v.imageModel;
     const ratio = ratioSettings(config);
     v.imageRatioMode = ratio.mode;
     v.imageAspect = ratio.fixed ?? v.imageAspect;
@@ -274,6 +278,7 @@ export function readForm(form: FormData): TemplateFormValues {
     generateAudio: form.get("generateAudio") === "on",
     imageResolution: text("imageResolution"),
     imageQuality: text("imageQuality"),
+    imageModel: text("imageModel", "alpha"),
     imageAspect: text("imageAspect"),
     imageRatioMode: form.get("imageRatioMode") === "fixed" ? "fixed" : "auto",
     ratioSourcePhoto: text("ratioSourcePhoto"),
@@ -426,6 +431,7 @@ export function buildTemplateData(
 
   if (v.engine === "marketing-image") {
     if (!oneOf(IMAGE_QUALITIES, v.imageQuality)) errors.imageQuality = "Choose a quality.";
+    if (!oneOf(IMAGE_MODELS, v.imageModel)) errors.imageModel = "Choose a model.";
     const fixedRatio = v.imageRatioMode === "fixed";
     if (fixedRatio && !supportedRatios.includes(v.imageAspect)) errors.imageAspect = "Choose a ratio from the list.";
     // The photo picker only exists for an Auto template with several photos; otherwise the first photo is used.
@@ -438,6 +444,8 @@ export function buildTemplateData(
       provider: "marketing-image",
       prompt: v.prompt,
       quality: v.imageQuality,
+      // Older templates have no model and keep running on 2.0 Alpha.
+      ...(v.imageModel !== "alpha" ? { model: v.imageModel } : {}),
       // The base price is the 1K render; larger sizes are separate, separately priced tiers.
       resolution: "1k",
       // Auto follows the source photo; a fixed template always renders at its ratio and users cannot change it.

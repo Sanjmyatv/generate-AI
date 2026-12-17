@@ -80,7 +80,23 @@ export interface MarketingImageTemplateConfig {
   resolution?: "1k" | "2k" | "4k";
   /** "auto" keeps the source photo's shape. */
   aspectRatio?: string;
+  /** Which Marketing Studio model renders it; missing means "alpha" (2.0 Alpha, the original). */
+  model?: ImageModel;
 }
+
+/**
+ * Marketing Studio image models. All take the same request and are billed per token at the same published rates.
+ * 2.5 Sunburst is GPT Image 2.5 Sunburst (precise edits, best text); 2.5 Flare is its faster variant.
+ */
+export const IMAGE_MODELS = ["alpha", "sunburst", "flare"] as const;
+export type ImageModel = (typeof IMAGE_MODELS)[number];
+export const IMAGE_MODEL_LABELS: Record<ImageModel, string> = {
+  alpha: "Marketing Studio 2.0 Alpha",
+  sunburst: "Marketing Studio 2.5 Sunburst",
+  flare: "Marketing Studio 2.5 Flare",
+};
+const imageModelPath = (model?: ImageModel) =>
+  model === "sunburst" || model === "flare" ? `marketing-studio/image/${model}` : "marketing-studio/image";
 
 export function parseMarketingImageConfig(value: unknown): MarketingImageTemplateConfig | null {
   if (!value || typeof value !== "object") return null;
@@ -177,11 +193,12 @@ export interface SubmitImageEditInput {
   quality?: MarketingImageTemplateConfig["quality"];
   resolution?: MarketingImageTemplateConfig["resolution"];
   aspectRatio?: string;
+  model?: ImageModel;
 }
 
 /** Starts a Marketing Studio image edit (no preset) and returns Higgsfield's request id. */
 export async function submitImageEdit(input: SubmitImageEditInput): Promise<string> {
-  const data = (await request("marketing-studio/image", {
+  const data = (await request(imageModelPath(input.model), {
     method: "POST",
     body: JSON.stringify({
       prompt: input.prompt,
@@ -252,7 +269,7 @@ export function estimateMotionTransferUsd(input: SubmitMotionTransferInput) {
 }
 
 export function estimateImageEditUsd(input: SubmitImageEditInput) {
-  return estimateUsd("marketing-studio/image", {
+  return estimateUsd(imageModelPath(input.model), {
     prompt: input.prompt,
     image_urls: input.imageUrls,
     quality: input.quality ?? "high",

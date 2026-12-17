@@ -6,6 +6,7 @@ import { saveTemplateAction, suggestPriceAction, type TemplateFormState } from "
 import { CostMargin } from "@/components/admin/CostMargin";
 import { VideoAnalysis } from "@/components/admin/VideoAnalysis";
 import { TemplatePreview } from "@/components/TemplatePreview";
+import { IMAGE_MODELS, IMAGE_MODEL_LABELS } from "@/lib/higgsfield";
 import { posterFromVideo } from "@/lib/poster-client";
 import type { PricingConfig } from "@/lib/pricing";
 import {
@@ -211,6 +212,7 @@ export function TemplateForm({
           prompt: "",
           imageResolution: "2k",
           imageQuality: v.imageQuality,
+          imageModel: v.imageModel,
           imageAspect: "auto",
           manualCostUsd: Number(typedCost) || undefined,
           manualCostUsdHd: Number(typedCostHd) || undefined,
@@ -251,7 +253,7 @@ export function TemplateForm({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [autoPrice, needsVideo, typedCost, typedCostHd, v.engine, v.type, v.sourceVideoUrl, v.durationSeconds, v.imageQuality]);
+  }, [autoPrice, needsVideo, typedCost, typedCostHd, v.engine, v.type, v.sourceVideoUrl, v.durationSeconds, v.imageQuality, v.imageModel]);
 
   // Switching between a method with a price lookup and one without makes the old cost meaningless.
   function chooseEngine(next: Engine, type: TemplateFormValues["type"] = v.type) {
@@ -529,6 +531,19 @@ export function TemplateForm({
       <Section title="Quality">
         {v.type === "IMAGE" ? (
           <div className="grid grid-cols-2 gap-4">
+            <Field
+              label="Image model"
+              error={err.imageModel}
+              hint="2.5 Sunburst is the newest: sharper text and more precise edits, at the same per-token rates."
+            >
+              <select {...text("imageModel")} className={inputClass}>
+                {IMAGE_MODELS.map((m) => (
+                  <option key={m} value={m}>
+                    {IMAGE_MODEL_LABELS[m]}
+                  </option>
+                ))}
+              </select>
+            </Field>
             <Field label="Quality tier" error={err.imageQuality} hint="Low is the default. The credits are worked out for this tier at 1K.">
               <select {...text("imageQuality")} className={inputClass}>
                 {IMAGE_QUALITIES.map((q) => (

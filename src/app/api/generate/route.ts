@@ -232,6 +232,7 @@ export async function POST(req: Request) {
           quality: imageEdit.quality,
           resolution: imageRenderSize ?? imageEdit.resolution,
           aspectRatio: imageRatio,
+          model: imageEdit.model,
         })
       : genjutsu
       ? await submitMotionTransfer({

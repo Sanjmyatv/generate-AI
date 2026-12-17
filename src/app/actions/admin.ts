@@ -13,6 +13,8 @@ import {
   GENJUTSU_LIGHT_LIST_USD_PER_SECOND,
   GENJUTSU_LIST_USD_PER_SECOND,
   HiggsfieldError,
+  IMAGE_MODELS,
+  type ImageModel,
   estimateImageEditUsd,
   supportedImageRatios,
   estimateMotionTransferUsd,
@@ -155,6 +157,8 @@ export interface CostEstimateInput {
   imageResolution: string;
   imageQuality: string;
   imageAspect: string;
+  /** The Marketing Studio model; missing means 2.0 Alpha. */
+  imageModel?: string;
 }
 
 /** Where a provider cost came from: "account" is Higgsfield's own price for this account, "list" its published price. */
@@ -237,6 +241,7 @@ async function estimateUsd(input: CostEstimateInput): Promise<CostEstimateResult
         resolution: input.imageResolution,
         quality: input.imageQuality,
         aspectRatio: input.imageAspect,
+        model: oneOf(IMAGE_MODELS, input.imageModel ?? "") ? (input.imageModel as ImageModel) : undefined,
       });
       return { ok: true, usd, origin: "account" };
     }
