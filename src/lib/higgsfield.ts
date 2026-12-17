@@ -251,12 +251,21 @@ export async function getHiggsfieldTask(requestId: string): Promise<TaskState> {
  * The response is the authoritative amount, discounts included.
  */
 async function estimateUsd(modelPath: string, body: unknown): Promise<number> {
-  const data = (await request(`estimate/${modelPath}`, { method: "POST", body: JSON.stringify(body) })) as {
-    usd?: unknown;
-  };
-  const usd = Number(data.usd);
-  if (!Number.isFinite(usd) || usd < 0) throw new HiggsfieldError("Higgsfield returned no estimate");
-  return usd;
+  const data = (await request(`estimate/${modelPath}`, { method: "POST", body: JSON.stringify(body) })) as Record<
+    string,
+    unknown
+  >;
+  // Per-token models (Marketing Studio 2.5) may answer in another shape; try the likely fields before giving up.
+  const nested = (data.estimate ?? data.price ?? null) as Record<string, unknown> | null;
+  const candidates = [data.usd, data.estimated_usd, data.cost_usd, data.price_usd, data.amount_usd, nested?.usd, nested?.max_usd, data.max_usd];
+  for (const c of candidates) {
+    if (c === undefined || c === null || c === "") continue;
+    const usd = Number(c);
+    if (Number.isFinite(usd) && usd >= 0) return usd;
+  }
+  // Admin-only callers show `detail`, so the raw answer tells us what Higgsfield sent.
+  console.error(`[higgsfield] estimate for ${modelPath} had no price`, JSON.stringify(data).slice(0, 800));
+  throw new HiggsfieldError("Higgsfield returned no estimate", undefined, JSON.stringify(data).replace(/\s+/g, " ").slice(0, 240));
 }
 
 export function estimateMotionTransferUsd(input: SubmitMotionTransferInput) {

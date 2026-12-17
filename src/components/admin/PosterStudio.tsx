@@ -348,7 +348,15 @@ export function PosterStudio() {
             </p>
           </div>
         ) : (
-          <p className="text-sm text-foreground/60">{costNote}</p>
+          <div className="space-y-1 text-sm text-foreground/60">
+            <p>{costNote}</p>
+            {costNote && costNote !== "Working out the price…" && (
+              <p className="text-xs">
+                You can still generate. Higgsfield lists Marketing Studio images at $0.0126–$0.7219 each; the real cost shows in
+                your Higgsfield requests.
+              </p>
+            )}
+          </div>
         )}
       </Step>
 
