@@ -88,6 +88,7 @@ export function CostMargin({
         prompt: values.prompt,
         imageResolution: isVideo ? values.imageResolution : tier.id,
         imageQuality: values.imageQuality,
+        imageModel: values.imageModel,
         imageAspect: "auto", // the ratio never changes the price, so the lookup always asks for Auto
       });
       if (result.ok) {

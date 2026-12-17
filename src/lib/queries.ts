@@ -123,9 +123,10 @@ export async function getDiscoveryData() {
   };
 }
 
-export async function getTemplate(id: string) {
+/** An active template; with `includeInactive` (admins only) also a hidden one, so it can be tested before going live. */
+export async function getTemplate(id: string, { includeInactive = false } = {}) {
   const t = await prisma.template.findFirst({
-    where: { id, active: true },
+    where: { id, ...(includeInactive ? {} : { active: true }) },
     include: { categories: { select: { categoryId: true } } },
   });
   return t ? toTemplate(t, new Set()) : null;

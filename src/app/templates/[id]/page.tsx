@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { getAdmin } from "@/lib/admin";
 import { GenerateFlow } from "@/components/GenerateFlow";
 import { getCreditPackages, getTemplate } from "@/lib/queries";
 import { getUserById } from "@/lib/users";
@@ -17,7 +18,12 @@ export default async function TemplatePage({
   const [{ id }, { g }] = await Promise.all([params, searchParams]);
   // The 2027 Zodiac Vision is listed as an image template but has its own page.
   if (id === ZODIAC_TEMPLATE_ID) redirect(ZODIAC_PAGE);
-  const [template, session, packages] = await Promise.all([getTemplate(id), auth(), getCreditPackages()]);
+  const admin = await getAdmin();
+  const [template, session, packages] = await Promise.all([
+    getTemplate(id, { includeInactive: Boolean(admin) }),
+    auth(),
+    getCreditPackages(),
+  ]);
   if (!template) notFound();
   const user = session?.user?.id ? await getUserById(session.user.id) : null;
 

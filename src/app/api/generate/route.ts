@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { getActor, getBaseUrl } from "@/lib/actor";
+import { getAdmin } from "@/lib/admin";
 import { DEFAULT_RESOLUTION, type Resolution } from "@/config/pricing";
 import { chooseRatio, ratioSettings, snapRatio } from "@/lib/ratio";
 import { failGeneration, refreshGeneration } from "@/lib/generations";
@@ -65,7 +66,10 @@ export async function POST(req: Request) {
     return Response.json({ error: "invalid_request" }, { status: 400 });
   }
 
-  const template = await prisma.template.findFirst({ where: { id: templateId, active: true } });
+  // Admins may also run a hidden template, to test it before it goes live.
+  const template =
+    (await prisma.template.findFirst({ where: { id: templateId, active: true } })) ??
+    ((await getAdmin()) ? await prisma.template.findFirst({ where: { id: templateId } }) : null);
   const config = template ? parseSeedanceConfig(template.generationConfig) : null;
   const genjutsu = template && !config ? parseGenjutsuConfig(template.generationConfig) : null;
   const imageEdit =
@@ -232,6 +236,7 @@ export async function POST(req: Request) {
           quality: imageEdit.quality,
           resolution: imageRenderSize ?? imageEdit.resolution,
           aspectRatio: imageRatio,
+          model: imageEdit.model,
         })
       : genjutsu
       ? await submitMotionTransfer({
