@@ -125,7 +125,8 @@ export function PosterStudio() {
   const [text, setText] = useState<PosterText>(EMPTY_TEXT);
   const [logo, setLogo] = useState<Upload | null>(null);
   const [product, setProduct] = useState<Upload | null>(null);
-  const [direction, setDirection] = useState<PosterDirection>("editorial");
+  const [direction, setDirection] = useState<PosterDirection>("giant-type");
+  const [styleRef, setStyleRef] = useState<Upload | null>(null);
   const [ratio, setRatio] = useState<PosterInput["ratio"]>("3:4");
   const [resolution, setResolution] = useState<PosterInput["resolution"]>("2k");
 
@@ -158,11 +159,13 @@ export function PosterStudio() {
       text,
       ratio,
       resolution,
-      uploadIds: [logo?.id, product?.id].filter((x): x is string => Boolean(x)),
+      // Order matters: the prompt names them first, second, third in this order.
+      uploadIds: [styleRef?.id, logo?.id, product?.id].filter((x): x is string => Boolean(x)),
+      hasStyle: Boolean(styleRef),
       hasLogo: Boolean(logo),
       hasProduct: Boolean(product),
     }),
-    [category, direction, text, ratio, resolution, logo, product],
+    [category, direction, text, ratio, resolution, styleRef, logo, product],
   );
   const ready = Boolean(text.business.trim() && text.headline.trim());
 
@@ -313,7 +316,15 @@ export function PosterStudio() {
       </Step>
 
       <Step n={5} title="Visual direction">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-4 rounded-xl border border-foreground/15 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
+          <UploadSlot label="Style reference poster (optional)" upload={styleRef} onChange={setStyleRef} />
+          <p className="text-xs text-foreground/60">
+            Upload a poster whose design you love (from Pinterest, Behance…). The AI copies its design language (type, layout,
+            palette, photo treatment) with your product and text, never its words or subject. With a reference, the recipes below
+            are not used. For testing only: in the real product use posters you have the rights to.
+          </p>
+        </div>
+        <div className={`grid gap-3 sm:grid-cols-3 ${styleRef ? "pointer-events-none opacity-40" : ""}`}>
           {POSTER_DIRECTIONS.map((d) => (
             <button
               key={d.id}

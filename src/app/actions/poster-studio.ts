@@ -162,10 +162,11 @@ export async function checkHiggsfieldAction(uploadId: string | null): Promise<Ch
   const poster = posterPrompt(
     {
       category: "cafe",
-      direction: "editorial",
+      direction: "giant-type",
       ratio: "3:4",
       resolution: "1k",
       uploadIds: photo.length ? ["x"] : [],
+      hasStyle: false,
       hasLogo: false,
       hasProduct: photo.length > 0,
       text: { business: "Talkh & Coffee", headline: "ШИНЭ АМТ", subheadline: "Чацарганатай латте", price: "8,900₮", date: "", contact: "" },
