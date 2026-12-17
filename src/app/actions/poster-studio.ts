@@ -144,3 +144,57 @@ export async function editPosterAction(input: {
     return { ok: false, error: failure(e, "edit the poster") };
   }
 }
+
+export interface CheckRow {
+  label: string;
+  ok: boolean;
+  detail: string;
+}
+
+/**
+ * Finds which setting makes Higgsfield fail: sends small test requests that each change one thing from a known-good
+ * baseline (2.0 Alpha, photo, 1K, Low, Auto) and reports which were accepted. Accepted ones are real, cheap renders.
+ */
+export async function checkHiggsfieldAction(uploadId: string | null): Promise<CheckRow[]> {
+  await requireAdmin();
+  const photo = typeof uploadId === "string" && /^[\w-]{6,80}$/.test(uploadId) ? await imageUrlsFor([uploadId]) : [];
+  const simple = "A clean studio product photo on a plain background.";
+  const poster = posterPrompt(
+    {
+      category: "cafe",
+      direction: "editorial",
+      ratio: "3:4",
+      resolution: "1k",
+      uploadIds: photo.length ? ["x"] : [],
+      hasLogo: false,
+      hasProduct: photo.length > 0,
+      text: { business: "Talkh & Coffee", headline: "ШИНЭ АМТ", subheadline: "Чацарганатай латте", price: "8,900₮", date: "", contact: "" },
+    },
+    0,
+  );
+  type Case = { label: string; model: "alpha" | "sunburst"; images: string[]; resolution: "1k" | "2k"; quality: "low" | "high"; ratio: string; prompt: string };
+  const base: Omit<Case, "label"> = { model: "alpha", images: photo, resolution: "1k", quality: "low", ratio: "auto", prompt: simple };
+  const cases: Case[] = [
+    { ...base, label: "2.0 Alpha · photo · 1K Low · auto (baseline)" },
+    { ...base, model: "sunburst", label: "Sunburst · photo · 1K Low · auto" },
+    { ...base, model: "sunburst", images: [], label: "Sunburst · no photo · 1K Low · auto" },
+    { ...base, model: "sunburst", ratio: "3:4", label: "Sunburst · photo · 1K Low · 3:4" },
+    { ...base, model: "sunburst", quality: "high", label: "Sunburst · photo · 1K High · auto" },
+    { ...base, model: "sunburst", prompt: poster, label: "Sunburst · photo · 1K Low · poster prompt (Mongolian)" },
+  ];
+  const rows: CheckRow[] = [];
+  // One at a time, so a failure is clearly tied to its settings.
+  for (const c of cases) {
+    try {
+      const id = await submitImageEdit({ imageUrls: c.images, prompt: c.prompt, quality: c.quality, resolution: c.resolution, aspectRatio: c.ratio, model: c.model });
+      rows.push({ label: c.label, ok: true, detail: `accepted (${id.slice(0, 8)})` });
+    } catch (e) {
+      rows.push({
+        label: c.label,
+        ok: false,
+        detail: e instanceof HiggsfieldError ? `${e.status ?? ""} ${e.detail ?? e.message}`.trim() : String(e),
+      });
+    }
+  }
+  return rows;
+}
