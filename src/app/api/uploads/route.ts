@@ -1,22 +1,13 @@
 import { prisma } from "@/lib/db";
 import { getActor } from "@/lib/actor";
 import { readImageSize } from "@/lib/image-size";
+import { sniffImageType } from "@/lib/character-sheet";
 
 export const dynamic = "force-dynamic";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_UPLOADS_PER_HOUR = 20;
 const RETENTION_MS = 24 * 60 * 60 * 1000;
-
-/** Detects the real image type from magic bytes; never trust the client's MIME type. */
-function sniffImageType(b: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
-  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
-  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
-  const riff = String.fromCharCode(...b.slice(0, 4));
-  const webp = String.fromCharCode(...b.slice(8, 12));
-  if (riff === "RIFF" && webp === "WEBP") return "image/webp";
-  return null;
-}
 
 export async function POST(req: Request) {
   const actor = await getActor({ createGuest: true });

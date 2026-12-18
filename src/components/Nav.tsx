@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { signOutAction } from "@/app/actions/auth";
 import { useT } from "@/components/I18nProvider";
+import { CharacterSheetGuide } from "@/components/CharacterSheetGuide";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LoginModal } from "@/components/LoginModal";
 import { Logo } from "@/components/Logo";
@@ -41,6 +42,16 @@ function initialsOf(user: NavUser) {
   return letters.toUpperCase();
 }
 
+/** A small sparkle for the "Best results" link. */
+function Sparkle({ className = "" }: { className?: string }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" />
+      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+    </svg>
+  );
+}
+
 const menuItemClass =
   "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-foreground/90 transition hover:bg-white/10";
 
@@ -57,6 +68,7 @@ export function Nav({ user }: { user: NavUser | null }) {
   const [authRedirect, setAuthRedirect] = useState("/");
   const [profileOpen, setProfileOpen] = useState(false);
   const [packages, setPackages] = useState<CreditPackage[] | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
   // The bar gets stronger (more blur, a more solid fill, a shadow) once the page scrolls a few pixels.
@@ -132,6 +144,16 @@ export function Nav({ user }: { user: NavUser | null }) {
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setGuideOpen(true)}
+            aria-label={t("nav.bestResults")}
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-light/35 bg-brand/15 px-3 py-[9px] text-[14px] font-semibold text-white shadow-[0_0_18px_rgba(47,91,255,0.3)] transition hover:bg-brand/25 lg:px-4 lg:py-[8px]"
+          >
+            <Sparkle className="text-brand-light" />
+            {/* Icon only on small laptops, where the label would push the bar onto two lines. */}
+            <span className="hidden lg:inline">{t("nav.bestResults")}</span>
+          </button>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -255,6 +277,17 @@ export function Nav({ user }: { user: NavUser | null }) {
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setGuideOpen(true);
+            }}
+            className="flex items-center gap-2 rounded-[18px] px-[18px] py-3.5 text-left text-[17px] font-semibold text-white transition-colors hover:bg-white/8"
+          >
+            <Sparkle className="text-brand-light" />
+            {t("nav.bestResults")}
+          </button>
           <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-white/10 pb-1.5 pl-[18px] pr-2.5 pt-3">
             <span className="text-[14px] text-foreground/60">{t("lang.label")}</span>
             <LanguageSwitcher />
@@ -268,6 +301,7 @@ export function Nav({ user }: { user: NavUser | null }) {
     <>
       {header}
       {/* Outside the header: its backdrop blur would otherwise make "fixed" mean "inside the header". */}
+      {guideOpen && <CharacterSheetGuide onClose={() => setGuideOpen(false)} />}
       {authOpen && <LoginModal redirectTo={authRedirect} onClose={() => setAuthOpen(false)} />}
       {packages && <QPayModal packages={packages} balance={credits ?? undefined} onClose={() => setPackages(null)} />}
     </>

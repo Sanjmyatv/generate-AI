@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { supportedImageRatios } from "@/lib/higgsfield";
+import { isCharacterSheetConfig } from "@/lib/character-sheet";
 import { ratioSettings } from "@/lib/ratio";
 import { getTrendingIds } from "@/lib/trending";
 import type { Category, CreditPackage, Template } from "@/types";
@@ -32,6 +33,8 @@ function toTemplate(t: DbTemplateWithCategories, trending: Set<string>): Templat
     photoLabels: t.photoLabels,
     photoRequirement: t.photoRequirement === "FULL_BODY" ? "full-body" : "face",
     swapChoice: (t.generationConfig as { swapChoice?: unknown } | null)?.swapChoice === true,
+    characterSheet: isCharacterSheetConfig(t.generationConfig),
+    usesCharacterSheet: (t.generationConfig as { provider?: unknown } | null)?.provider === "genjutsu",
     active: t.active,
     trending: trending.has(t.id),
     heroFeatured: t.heroFeatured,

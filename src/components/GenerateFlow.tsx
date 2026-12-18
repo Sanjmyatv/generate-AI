@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useT } from "@/components/I18nProvider";
+import { CharacterSheetGuide } from "@/components/CharacterSheetGuide";
 import { GenerationProgress } from "@/components/GenerationProgress";
 import { PhotoHint, PhotoQualityNotice } from "@/components/PhotoTips";
 import { LoginModal } from "@/components/LoginModal";
@@ -16,6 +17,7 @@ import { DEFAULT_RESOLUTION, RESOLUTION_LABELS, formatCredits, type Resolution }
 import { RatioSelector } from "@/components/RatioSelector";
 import { prepareImage } from "@/lib/image-client";
 import { snapRatio } from "@/lib/ratio";
+import { MAX_OUTFIT_TEXT, OUTFITS, SHEET_SLOTS, type Outfit } from "@/lib/character-sheet";
 import { templateDescription, templateName } from "@/lib/i18n/content";
 import type { T } from "@/lib/i18n/translate";
 import type { CreditPackage, PhotoRequirement, Template } from "@/types";
@@ -120,10 +122,16 @@ function PhotoSlot({
   label,
   file,
   onSelect,
+  badge,
+  hint,
 }: {
   label: string;
   file: File | null;
   onSelect: (file: File) => void;
+  /** "Required" / "Optional" in a corner of the tile (character sheet maker). */
+  badge?: string;
+  /** What to do in this photo, under the label. */
+  hint?: string;
 }) {
   const t = useT();
   const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
@@ -139,6 +147,11 @@ function PhotoSlot({
             : "border-brand-light/20 bg-[linear-gradient(160deg,rgba(47,91,255,0.2),rgba(12,26,122,0.32))] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_30px_rgba(4,8,30,0.45)] group-hover:border-brand-light/45 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_40px_rgba(47,91,255,0.3)]"
         }`}
       >
+        {badge && !url && (
+          <span className="absolute left-2 top-2 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-semibold text-white/85">
+            {badge}
+          </span>
+        )}
         {url ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -177,6 +190,7 @@ function PhotoSlot({
         />
       </div>
       <span className="mt-2 block text-[13px] font-semibold">{label}</span>
+      {hint && !file && <span className="block text-[11px] leading-snug text-foreground/55">{hint}</span>}
       {file && <span className="text-[11px] text-foreground/50">{t("gen.slotReplace")}</span>}
     </label>
   );
@@ -188,8 +202,11 @@ export function GenerateFlow({
   resumeId,
   credits,
   packages,
+  savedSheetAt = null,
 }: {
   template: Template;
+  /** When the signed-in user saved a character sheet (ISO), for templates that can use one; null otherwise. */
+  savedSheetAt?: string | null;
   isAuthenticated: boolean;
   /** The signed-in user's credit balance; null for guests. */
   credits: number | null;
@@ -223,6 +240,15 @@ export function GenerateFlow({
   // The live balance shared with the header: it moves at once when this generation is charged or refunded.
   const balance = useLiveCredits(credits);
   const [elapsed, setElapsed] = useState(0);
+  // The saved character sheet, offered for the first person in Genjutsu videos (on by default when there is one).
+  const [hasSheet, setHasSheet] = useState(Boolean(savedSheetAt));
+  const [useSheet, setUseSheet] = useState(true);
+  const sheetActive = template.usesCharacterSheet && hasSheet && useSheet;
+  const [guideOpen, setGuideOpen] = useState(false);
+  // Character sheet maker: the outfit, and saving the result for later videos.
+  const [outfit, setOutfit] = useState<Outfit>("keep");
+  const [outfitText, setOutfitText] = useState("");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   // Set when polling starts; kept in a ref so the timer doesn't re-render the tree.
   const startedAt = useRef(0);
 
@@ -254,7 +280,10 @@ export function GenerateFlow({
       : t("gen.generateVideo", { amount: formatCredits(cost) })
     : t("gen.generateImage", { amount: formatCredits(cost) });
   // At least one photo; people left empty stay as they are in the original.
-  const anyPhotoSelected = photos.some((p) => p !== null);
+  // A character sheet needs the face photo (and some words when the outfit is written by hand).
+  const anyPhotoSelected = template.characterSheet
+    ? photos[0] !== null && (outfit !== "custom" || outfitText.trim().length > 0)
+    : sheetActive || photos.some((p) => p !== null);
 
   // The browser reads the photo's shape only to preview what Auto will pick; the server decides the final ratio.
   const ratioFile = photos[Math.min(template.ratioSource, photos.length - 1)] ?? photos.find((p) => p !== null) ?? null;
@@ -287,6 +316,7 @@ export function GenerateFlow({
     setGenerationId(null);
     setVideoUrl(null);
     setError(null);
+    setSaveState("idle");
     setStep("upload");
     window.history.replaceState(null, "", window.location.pathname);
   }, [needed]);
@@ -305,14 +335,22 @@ export function GenerateFlow({
       // Promise.all keeps the order, which the AI uses to map Image 1..N to the dancers; `slots` says which person
       // each photo is for, so the server can keep the people left empty unchanged.
       const forPhoto = template.type === "image";
-      const filled = photos.flatMap((p, slot) => (p ? [{ p, slot }] : []));
-      const uploadIds = await Promise.all(filled.map(({ p }) => uploadPhoto(p, forPhoto)));
+      // With the character sheet on, the first person gets a fresh copy of the saved sheet instead of a photo.
+      const filled = photos.flatMap((p, slot) =>
+        sheetActive && slot === 0
+          ? [{ slot, upload: () => postJson<{ id: string }>("/api/character-sheet/use", {}).then((r) => r.id) }]
+          : p
+            ? [{ slot, upload: () => uploadPhoto(p, forPhoto) }]
+            : [],
+      );
+      const uploadIds = await Promise.all(filled.map(({ upload }) => upload()));
       const slots = filled.map(({ slot }) => slot);
       const { id } = await postJson<{ id: string }>("/api/generate", {
         templateId: template.id,
         uploadIds,
         slots,
         ...(template.swapChoice ? { swap } : {}),
+        ...(template.characterSheet ? { outfit, ...(outfit === "custom" ? { outfitText: outfitText.trim() } : {}) } : {}),
         ...(isVideo ? { resolution: activeResolution } : imageTiers ? { resolution: activeTier } : {}),
         ...(!isVideo && template.ratioMode === "auto" && template.userRatio && ratio !== "auto" ? { ratio } : {}),
       });
@@ -337,6 +375,22 @@ export function GenerateFlow({
       void refreshCredits(); // a submit that failed was refunded on the server
       fail(toFlowError(e, t));
     }
+  }
+
+  async function saveSheet() {
+    if (!generationId) return;
+    setSaveState("saving");
+    try {
+      await postJson("/api/character-sheet", { generationId });
+      setSaveState("saved");
+    } catch {
+      setSaveState("error");
+    }
+  }
+
+  async function removeSheet() {
+    const res = await fetch("/api/character-sheet", { method: "DELETE" }).catch(() => null);
+    if (res?.ok) setHasSheet(false);
   }
 
   // Poll our status endpoint until the job finishes. Never assume success from submit.
@@ -515,17 +569,139 @@ export function GenerateFlow({
           )}
           {/* One slot per required photo, in the order the AI maps them to the template. On desktop a single slot
               keeps a tile's size instead of filling the column. */}
-          <div className={needed > 1 ? "grid grid-cols-3 gap-3" : "lg:grid lg:grid-cols-3 lg:gap-3"}>
-            {photos.map((file, i) => (
-              <PhotoSlot
-                key={i}
-                label={template.photoLabels[i] || (needed > 1 ? t("gen.slotPhoto", { n: i + 1 }) : t("gen.slotYourPhoto"))}
-                file={file}
-                onSelect={(f) => setPhotos((prev) => prev.map((p, j) => (j === i ? f : p)))}
-              />
+          {template.usesCharacterSheet &&
+            (hasSheet ? (
+              // The saved character sheet, on by default; the user can switch to a photo for this video.
+              <div
+                className={`flex items-center gap-3 rounded-2xl border p-3 transition ${
+                  useSheet ? "border-brand bg-brand/15 shadow-[0_0_24px_rgba(47,91,255,0.25)]" : "border-line bg-surface"
+                }`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/api/character-sheet/image?v=${encodeURIComponent(savedSheetAt ?? "")}`}
+                  alt={t("sheet.yours")}
+                  className="h-14 w-20 shrink-0 rounded-lg bg-black/30 object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold">{t("sheet.use")}</p>
+                  <p className="text-xs text-foreground/60">{t("sheet.useHint")}</p>
+                  <button type="button" onClick={removeSheet} className="mt-0.5 text-[11px] text-foreground/45 underline">
+                    {t("sheet.delete")}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={useSheet}
+                  aria-label={t("sheet.use")}
+                  onClick={() => setUseSheet((v) => !v)}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition ${useSheet ? "bg-brand" : "bg-white/15"}`}
+                >
+                  <span className={`absolute top-1 size-5 rounded-full bg-white transition-all ${useSheet ? "left-6" : "left-1"}`} />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 rounded-2xl border border-brand-light/25 bg-brand/10 p-3 text-sm">
+                <span className="min-w-0 flex-1 text-foreground/80">{t("sheet.tip")}</span>
+                <button type="button" onClick={() => setGuideOpen(true)} className="shrink-0 font-semibold text-brand-light underline">
+                  {t("sheet.tipCta")}
+                </button>
+              </div>
             ))}
+          {/* One slot per required photo, in the order the AI maps them to the template. */}
+          <div
+            className={
+              template.characterSheet && needed > 1
+                ? "grid grid-cols-2 gap-3 sm:grid-cols-4"
+                : needed > 1
+                  ? "grid grid-cols-3 gap-3"
+                  : "lg:grid lg:grid-cols-3 lg:gap-3"
+            }
+          >
+            {photos.map((file, i) => {
+              if (sheetActive && i === 0) {
+                return (
+                  <div key={i} className="text-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/api/character-sheet/image?v=${encodeURIComponent(savedSheetAt ?? "")}`}
+                      alt={t("sheet.yours")}
+                      className="aspect-square w-full rounded-[22px] border border-brand bg-black/30 object-cover shadow-[0_0_24px_rgba(47,91,255,0.35)]"
+                    />
+                    <span className="mt-2 block text-[13px] font-semibold">{t("sheet.yours")}</span>
+                    <button type="button" onClick={() => setUseSheet(false)} className="text-[11px] text-foreground/55 underline">
+                      {t("sheet.uploadInstead")}
+                    </button>
+                  </div>
+                );
+              }
+              const role = template.characterSheet ? SHEET_SLOTS[i] : null;
+              return (
+                <PhotoSlot
+                  key={i}
+                  label={
+                    role
+                      ? t(`sheet.slot.${role}`)
+                      : template.photoLabels[i] || (needed > 1 ? t("gen.slotPhoto", { n: i + 1 }) : t("gen.slotYourPhoto"))
+                  }
+                  hint={role ? t(`sheet.hint.${role}`) : undefined}
+                  badge={
+                    role
+                      ? role === "face"
+                        ? t("sheet.required")
+                        : role === "expression"
+                          ? t("sheet.optional")
+                          : t("sheet.recommended")
+                      : undefined
+                  }
+                  file={file}
+                  onSelect={(f) => setPhotos((prev) => prev.map((p, j) => (j === i ? f : p)))}
+                />
+              );
+            })}
           </div>
-          {needed > 1 && <p className="text-xs text-foreground/60">{t("gen.addPhotos").trim()}</p>}
+          {template.characterSheet ? (
+            <>
+              <p className="text-xs text-foreground/60">{t("sheet.photosNote")}</p>
+              {needed > 1 && photos[0] && !photos[1] && <p className="text-xs text-amber-200/80">{t("sheet.noBody")}</p>}
+              <div>
+                <p className="mb-2 text-sm font-medium text-foreground">{t("sheet.outfit")}</p>
+                <div role="radiogroup" aria-label={t("sheet.outfit")} className="flex flex-wrap gap-2">
+                  {OUTFITS.map((o) => {
+                    const on = outfit === o;
+                    return (
+                      <button
+                        key={o}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => setOutfit(o)}
+                        className={`rounded-full border px-4 py-2 text-[13px] font-medium transition ${
+                          on ? "border-brand bg-brand/20 text-white" : "border-line bg-surface text-foreground/80 hover:bg-white/7"
+                        }`}
+                      >
+                        {t(`sheet.outfit.${o}`)}
+                      </button>
+                    );
+                  })}
+                </div>
+                {outfit === "custom" && (
+                  <input
+                    type="text"
+                    value={outfitText}
+                    maxLength={MAX_OUTFIT_TEXT}
+                    onChange={(e) => setOutfitText(e.target.value)}
+                    placeholder={t("sheet.outfitPlaceholder")}
+                    aria-label={t("sheet.outfit.custom")}
+                    className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand"
+                  />
+                )}
+              </div>
+            </>
+          ) : (
+            needed > 1 && <p className="text-xs text-foreground/60">{t("gen.addPhotos").trim()}</p>
+          )}
           <PhotoHint mode={swapMode} text={hint} />
           {hdPrice !== null && (
             <ResolutionSelector
@@ -630,6 +806,27 @@ export function GenerateFlow({
           )}
           {isAuthenticated ? (
             <>
+              {template.characterSheet &&
+                (saveState === "saved" ? (
+                  <div className="rounded-2xl border border-emerald-400/35 bg-emerald-400/10 p-3 text-center text-sm text-emerald-100">
+                    <p>{t("sheet.saved")}</p>
+                    <Link href="/templates?type=video" className="mt-1 inline-block font-semibold underline">
+                      {t("sheet.browseVideos")}
+                    </Link>
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={saveSheet}
+                      disabled={saveState === "saving"}
+                      className="btn-primary btn-glow w-full disabled:opacity-60"
+                    >
+                      {saveState === "saving" ? t("sheet.saving") : t("sheet.save")}
+                    </button>
+                    {saveState === "error" && <p className="text-center text-xs text-red-300">{t("sheet.saveFailed")}</p>}
+                  </>
+                ))}
               <WatermarkToggle className="mx-auto flex w-fit" />
               <SaveButton href={`${videoUrl}?download=1`} label={t("gen.download")} prefetch className="w-full" />
               <p className="text-center text-xs text-foreground/60">
@@ -668,6 +865,8 @@ export function GenerateFlow({
           onClose={() => setShowPay(false)}
         />
       )}
+
+      {guideOpen && <CharacterSheetGuide onClose={() => setGuideOpen(false)} />}
 
       {showLogin && (
         <LoginModal

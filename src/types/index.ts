@@ -39,6 +39,10 @@ export interface Template {
   photoRequirement: PhotoRequirement;
   /** The user may pick face swap or full-body change before generating. */
   swapChoice: boolean;
+  /** Makes a character sheet: fixed photo roles (face, full body, smile, expression), an outfit choice and a save button. */
+  characterSheet: boolean;
+  /** A Genjutsu video: offers the user's saved character sheet instead of a selfie for the first person. */
+  usesCharacterSheet: boolean;
   active: boolean;
   /** In the automatic Trending list right now. */
   trending: boolean;

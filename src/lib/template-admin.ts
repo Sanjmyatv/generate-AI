@@ -1,3 +1,4 @@
+import { SHEET_SLOTS } from "@/lib/character-sheet";
 import type { Template as DbTemplate } from "@/generated/prisma/client";
 import { IMAGE_MODELS, parseGenjutsuConfig, parseMarketingImageConfig } from "@/lib/higgsfield";
 import { ratioSettings } from "@/lib/ratio";
@@ -98,6 +99,8 @@ export interface TemplateFormValues {
   photoRequirement: "FACE" | "FULL_BODY";
   /** The user picks face swap or full-body change on the generate page (photoRequirement is the default). */
   swapChoice: boolean;
+  /** Character sheet maker: photos are face / full body / smile / expression, with an outfit choice and a save button. */
+  characterSheet: boolean;
   active: boolean;
   /** Credits worked out by the pricing formula; a settings change may reprice the template. */
   autoCredits: boolean;
@@ -152,6 +155,7 @@ export function defaultFormValues(): TemplateFormValues {
     photoLabels: "",
     photoRequirement: "FACE",
     swapChoice: false,
+    characterSheet: false,
     active: true,
     autoCredits: true,
     excludeFromTrending: false,
@@ -210,6 +214,7 @@ export function templateToFormValues(t: DbTemplate & { categories: { categoryId:
   v.photoLabels = t.photoLabels.join("\n");
   v.photoRequirement = t.photoRequirement;
   v.swapChoice = (config as { swapChoice?: unknown }).swapChoice === true;
+  v.characterSheet = (config as { characterSheet?: unknown }).characterSheet === true;
   v.active = t.active;
   v.autoCredits = t.autoCredits;
   v.excludeFromTrending = t.excludeFromTrending;
@@ -266,6 +271,7 @@ export function readForm(form: FormData): TemplateFormValues {
     photoLabels: text("photoLabels"),
     photoRequirement: text("photoRequirement") === "FULL_BODY" ? "FULL_BODY" : "FACE",
     swapChoice: form.get("swapChoice") === "on",
+    characterSheet: form.get("characterSheet") === "on",
     active: form.get("active") === "on",
     autoCredits: form.get("autoCredits") === "on",
     excludeFromTrending: form.get("excludeFromTrending") === "on",
@@ -382,6 +388,10 @@ export function buildTemplateData(
   if (!Number.isInteger(requiredPhotoCount) || requiredPhotoCount < 1 || requiredPhotoCount > MAX_PHOTOS) {
     errors.requiredPhotoCount = `Enter 1 to ${MAX_PHOTOS} photos.`;
   }
+  if (v.characterSheet && !isImageEngine(v.engine)) errors.characterSheet = "A character sheet maker must be an image template.";
+  else if (v.characterSheet && requiredPhotoCount > SHEET_SLOTS.length) {
+    errors.requiredPhotoCount = `A character sheet maker takes up to ${SHEET_SLOTS.length} photos: face, full body, smile, expression.`;
+  }
   if (!oneOf(CARD_SHAPES, v.aspectRatio)) errors.aspectRatio = "Choose a card shape.";
 
   // One label per photo, by position: an empty one keeps its place (the site shows "Photo N").
@@ -415,6 +425,7 @@ export function buildTemplateData(
     else config[key] = cost;
   }
   if (v.swapChoice) config.swapChoice = true;
+  if (v.characterSheet) config.characterSheet = true;
   const prevVersion = (existingConfig as { version?: unknown } | null)?.version;
   if (typeof prevVersion === "number") config.version = prevVersion;
 
