@@ -69,6 +69,7 @@ model User {
   ledger      CreditLedger[]
   payments    Payment[]
   passwordResets PasswordResetToken[]
+  characterSheet CharacterSheet?
 }
 
 /// A one-time "forgot password" link. Only a hash of the token is stored, so a database leak
@@ -264,6 +265,22 @@ model Asset {
 /// Finished video copied from the provider (whose result URLs expire), so history and
 /// downloads keep working. Kept apart from Generation so list queries never load the bytes;
 /// swap for object storage (S3/R2) when volume grows.
+/// The user's saved character sheet (one per user for now): a copy of a character-sheet result, kept until they
+/// delete it or save a new one, and offered in Genjutsu templates instead of a selfie. Never served publicly; each
+/// generation gets its own short-lived Upload copy of it.
+model CharacterSheet {
+  userId       String   @id
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The character-sheet generation it was saved from.
+  generationId String
+  contentType  String
+  width        Int?
+  height       Int?
+  data         Bytes
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
 model GenerationVideo {
   generationId String   @id
   contentType  String

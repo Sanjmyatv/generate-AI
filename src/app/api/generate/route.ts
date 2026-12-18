@@ -7,6 +7,7 @@ import { chooseRatio, ratioSettings, snapRatio } from "@/lib/ratio";
 import { failGeneration, refreshGeneration } from "@/lib/generations";
 import { promptForSlots, validSlots } from "@/lib/partial-photos";
 import { chooseSwapMode, withSwapMode } from "@/lib/swap-mode";
+import { characterSheetPrompt, isCharacterSheetConfig, parseOutfit } from "@/lib/character-sheet";
 import { genjutsuSource } from "@/lib/genjutsu-source";
 import { SeedanceError, parseSeedanceConfig, submitVideoEdit } from "@/lib/seedance";
 import {
@@ -36,7 +37,7 @@ function guestLimit() {
 }
 
 /**
- * POST /api/generate  { templateId, uploadIds: string[], slots?: number[], resolution?: "480p" | "720p" | "1k" | "2k" | "4k", ratio?: "auto" | "3:4" | ..., swap?: "face" | "full-body" }
+ * POST /api/generate  { templateId, uploadIds: string[], slots?: number[], resolution?: "480p" | "720p" | "1k" | "2k" | "4k", ratio?: "auto" | "3:4" | ..., swap?: "face" | "full-body", outfit?: "keep" | "casual" | "deel" | "goofy" | "custom", outfitText?: string }
  *
  * `slots` says which of the template's people each photo is for (0-based, ascending). The user may fill in only some
  * of them; the others stay as in the original video. Without `slots` every person must have a photo.
@@ -45,11 +46,14 @@ function guestLimit() {
  * template video, the hidden prompt and the price come from the database, so callers cannot
  * run arbitrary prompts or pick their own price. The exact credits for the chosen
  * resolution are deducted here, before the provider is called, and refunded if the job fails.
+ *
+ * A character-sheet template also takes an outfit (one of a fixed list, or a short description the user wrote, which
+ * only fills the prompt's outfit sentence) and needs the face photo (slot 0).
  */
 export async function POST(req: Request) {
   const actor = await getActor({ createGuest: true });
 
-  let body: { templateId?: unknown; uploadIds?: unknown; slots?: unknown; resolution?: unknown; ratio?: unknown; swap?: unknown };
+  let body: { templateId?: unknown; uploadIds?: unknown; slots?: unknown; resolution?: unknown; ratio?: unknown; swap?: unknown; outfit?: unknown; outfitText?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -77,6 +81,11 @@ export async function POST(req: Request) {
   if (!template || (!config && !genjutsu && !imageEdit)) return Response.json({ error: "template_unavailable" }, { status: 400 });
   const slots = validSlots(body.slots, uploadIds.length, template.requiredPhotoCount);
   if (!slots) return Response.json({ error: "invalid_photo_count" }, { status: 400 });
+  // Character sheet maker: the photos have fixed roles (face, full body, smile, expression) instead of people, and the
+  // face is required; the prompt gets the roles, the expression and body rules and the outfit (see character-sheet.ts).
+  const sheetMaker = isCharacterSheetConfig(template.generationConfig);
+  const outfit = sheetMaker ? parseOutfit(body.outfit, body.outfitText) : null;
+  if (sheetMaker && (slots[0] !== 0 || !outfit)) return Response.json({ error: "invalid_request" }, { status: 400 });
   // People without a photo are left out of the prompt's replacements and kept as they are.
   // A template that lets the user choose gets "face swap only" or "full-body change" added to its prompt.
   const swapChoice = (template.generationConfig as { swapChoice?: unknown } | null)?.swapChoice === true;
@@ -84,6 +93,7 @@ export async function POST(req: Request) {
     ? chooseSwapMode(body.swap, template.photoRequirement === "FULL_BODY" ? "full-body" : "face")
     : null;
   const withSlots = <P extends string | undefined>(prompt: P) => {
+    if (outfit) return characterSheetPrompt(prompt ?? "", slots, outfit) as P extends string ? string : string | undefined;
     const slotted =
       prompt || slots.length < template.requiredPhotoCount
         ? promptForSlots(prompt ?? "", template.requiredPhotoCount, slots, template.photoLabels).trim()

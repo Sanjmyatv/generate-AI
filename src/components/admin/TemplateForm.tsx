@@ -17,6 +17,7 @@ import {
   VIDEO_RATIOS,
   hasPriceLookup,
   isGenjutsuEngine,
+  isImageEngine,
   type Engine,
   type TemplateFormValues,
 } from "@/lib/template-admin";
@@ -667,6 +668,27 @@ export function TemplateForm({
             </span>
           </span>
         </label>
+        {isImageEngine(v.engine) && (
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="characterSheet"
+              checked={v.characterSheet}
+              onChange={(e) => set("characterSheet", e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>
+              Character sheet maker
+              <span className="block text-xs text-foreground/60">
+                Photos are, in order: face (required), full body, big smile, one more expression — set up to 4 photos. The
+                user also picks an outfit. Each photo&rsquo;s role, the &ldquo;only real expressions&rdquo; rule, the body
+                rule and the outfit are added to the prompt, and the result gets a &ldquo;Save for future videos&rdquo;
+                button.
+              </span>
+              {err.characterSheet && <span className="block text-xs text-red-500">{err.characterSheet}</span>}
+            </span>
+          </label>
+        )}
         <Field
           label="Photo labels"
           error={err.photoLabels}

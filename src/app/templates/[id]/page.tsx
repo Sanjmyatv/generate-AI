@@ -4,6 +4,7 @@ import { getAdmin } from "@/lib/admin";
 import { GenerateFlow } from "@/components/GenerateFlow";
 import { getCreditPackages, getTemplate } from "@/lib/queries";
 import { getUserById } from "@/lib/users";
+import { prisma } from "@/lib/db";
 import { ZODIAC_PAGE, ZODIAC_TEMPLATE_ID } from "@/lib/zodiac";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,11 @@ export default async function TemplatePage({
   ]);
   if (!template) notFound();
   const user = session?.user?.id ? await getUserById(session.user.id) : null;
+  // Genjutsu videos offer the user's saved character sheet instead of a selfie.
+  const sheet =
+    user && template.usesCharacterSheet
+      ? await prisma.characterSheet.findUnique({ where: { userId: user.id }, select: { updatedAt: true } })
+      : null;
 
   return (
     <GenerateFlow
@@ -34,6 +40,7 @@ export default async function TemplatePage({
       resumeId={g}
       credits={user ? Number(user.credits) : null}
       packages={packages}
+      savedSheetAt={sheet?.updatedAt.toISOString() ?? null}
     />
   );
 }
