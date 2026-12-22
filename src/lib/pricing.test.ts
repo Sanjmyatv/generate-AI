@@ -143,3 +143,16 @@ test("regular Genjutsu is priced at its own (higher) rate; Light and the rest at
   assert.equal(videoRateOf({ provider: "seedance" }), "rate");
   assert.equal(videoRateOf(null), "rate");
 });
+
+test("the admin list's cost for an automatic video follows its billed length, not the stale saved cost", async () => {
+  const { currentCostUsd } = await import("./repricing");
+  const cfg = DEFAULT_PRICING;
+  const long = { type: "VIDEO" as const, durationSeconds: 29, generationConfig: { provider: "genjutsu", light: true, costUsd: 2.146 } };
+  const cost = currentCostUsd({ ...long, autoCredits: true }, cfg);
+  assert.ok(cost !== null && Math.abs(cost - 1.11) < 0.001); // Light bills 15 s at most
+  const margin = marginFor({ costUsd: cost, credits: 93, cfg }).marginPct;
+  assert.ok(margin >= 55 && margin < 56);
+  assert.equal(currentCostUsd({ ...long, autoCredits: false }, cfg), 2.146); // priced by hand: the cost on record
+  assert.equal(currentCostUsd({ type: "IMAGE", durationSeconds: null, generationConfig: { costUsd: 0.03 }, autoCredits: true }, cfg), 0.03);
+  assert.equal(currentCostUsd({ type: "IMAGE", durationSeconds: null, generationConfig: null, autoCredits: false }, cfg), null);
+});

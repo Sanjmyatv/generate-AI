@@ -1,5 +1,5 @@
 import { GENJUTSU_LIGHT_MAX_SECONDS } from "@/config/pricing";
-import { creditsForCostUsd, videoCredits, videoRateOf, type PricingConfig } from "@/lib/pricing";
+import { creditsForCostUsd, videoCostUsd, videoCredits, videoRateOf, type PricingConfig } from "@/lib/pricing";
 
 /** The fields of a template the repricing needs. */
 export interface RepriceTemplate {
@@ -42,6 +42,16 @@ const costOf = (config: unknown, key: string) => {
   const v = (config as Record<string, unknown> | null)?.[key];
   return typeof v === "number" && v > 0 ? v : null;
 };
+
+/**
+ * What one generation at the base quality (480p / 1K) costs, for the margin in the admin list. A video priced
+ * automatically is worked out from its billed length and today's rate, like its credits: the cost saved with it goes
+ * stale when the rate or the length limit changes. Anything else uses the cost on record; null when there is none.
+ */
+export function currentCostUsd(t: Pick<RepriceTemplate, "type" | "durationSeconds" | "generationConfig" | "autoCredits">, cfg: PricingConfig) {
+  const seconds = t.type === "VIDEO" && t.autoCredits ? pricedSeconds(t) : null;
+  return seconds !== null ? videoCostUsd(seconds, "480p", cfg, videoRateOf(t.generationConfig)) : costOf(t.generationConfig, "costUsd");
+}
 
 /**
  * What the formula would charge this template, line by line. Video: from its length. Image: from the provider
