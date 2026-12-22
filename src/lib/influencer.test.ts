@@ -4,7 +4,17 @@ import { DEFAULT_LOOK, influencerRequest, parseLook, QUICK_LOOKS, randomLook, to
 
 test("every starting point and random look is valid", () => {
   for (const q of QUICK_LOOKS) assert.ok(parseLook({ ...DEFAULT_LOOK, ...q.look }), q.id);
-  for (let i = 0; i < 300; i++) assert.ok(parseLook(randomLook("mongolian")));
+  for (let i = 0; i < 300; i++) assert.ok(parseLook(randomLook(DEFAULT_LOOK)));
+});
+
+test("surprise me keeps the gender, age and origin the user chose", () => {
+  for (const gender of ["female", "male"]) {
+    for (let i = 0; i < 100; i++) {
+      const look = randomLook({ gender: [gender], age: ["mature"], ethnicity_origin_base: ["european"], hair: ["hair_bald"] });
+      assert.deepEqual([look.gender, look.age, look.ethnicity_origin_base], [[gender], ["mature"], ["european"]]);
+      assert.equal(Boolean(look.facial_hair), gender === "male");
+    }
+  }
 });
 
 test("Mongolian is sent as East Asian and said in words", () => {

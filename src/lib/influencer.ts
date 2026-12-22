@@ -221,14 +221,14 @@ export function toggleLook(look: Look, id: LookCategoryId, optionId: string): Lo
   return result;
 }
 
-/** A believable random person: natural hair colours, and the origin the user already chose. */
-export function randomLook(origin: string, random: () => number = Math.random): Look {
+/** A believable random person with natural hair colours. Gender, age and origin stay as the user chose them. */
+export function randomLook(current: Look, random: () => number = Math.random): Look {
   const pick = (list: string[]) => [list[Math.floor(random() * list.length)]];
-  const male = random() < 0.5;
-  const age = pick(["adult", "adult", "adult", "mature"]);
+  const { gender, age, ethnicity_origin_base } = { ...DEFAULT_LOOK, ...current };
+  const male = gender?.[0] === "male";
   return {
-    gender: [male ? "male" : "female"],
-    ethnicity_origin_base: [origin],
+    gender,
+    ethnicity_origin_base,
     age,
     freak_head: pick(["head_oval", "head_round", "head_square", "head_heart", "head_long"]),
     freak_face: pick(["fn_dimples", "fn_cheekbones", "fn_freckles", "fn_mole", "fn_fulllips", "fn_thickbrows"]),
