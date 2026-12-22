@@ -5,13 +5,25 @@ import { requireAdmin } from "@/lib/admin";
 import { baseUrlFromHeaders } from "@/lib/actor";
 import { storeAsset } from "@/lib/assets";
 import { prisma } from "@/lib/db";
-import { estimateImageEditUsd, getHiggsfieldTask, HiggsfieldError, submitImageEdit } from "@/lib/higgsfield";
+import { estimateImageEditUsd, getHiggsfieldTask, HiggsfieldError, submitAiInfluencer, submitImageEdit } from "@/lib/higgsfield";
 import { assetPath } from "@/lib/media";
 import { creditsForCostUsd } from "@/lib/pricing";
 import { getPricingConfig } from "@/lib/pricing-settings";
-import { MAX_NOTE, MODEL_PRESETS, modelPrompt, productPrompt, SHOTS, validateProductInput, type ModelPreset, type ProductInput } from "@/lib/product-studio";
+import {
+  influencerModel,
+  MAX_NOTE,
+  MODEL_MAKERS,
+  MODEL_PRESETS,
+  modelPrompt,
+  productPrompt,
+  SHOTS,
+  validateProductInput,
+  type ModelMaker,
+  type ModelPreset,
+  type ProductInput,
+} from "@/lib/product-studio";
 
-/** Product Studio always uses Marketing Studio 2.5 Sunburst. */
+/** The product photos always use Marketing Studio 2.5 Sunburst. */
 const MODEL = "sunburst" as const;
 
 type Result<T> = ({ ok: true } & T) | { ok: false; error: string };
@@ -102,10 +114,12 @@ export async function startProductAction(input: ProductInput, shots: number[], n
 }
 
 /** Starts the one-time picture of a ready-made model. */
-export async function createModelAction(preset: ModelPreset): Promise<Result<{ id: string }>> {
+export async function createModelAction(preset: ModelPreset, maker: ModelMaker): Promise<Result<{ id: string }>> {
   await requireAdmin();
   if (!MODEL_PRESETS.some((m) => m.id === preset)) return { ok: false, error: "Choose a model." };
+  if (!MODEL_MAKERS.some((m) => m.id === maker)) return { ok: false, error: "Invalid request." };
   try {
+    if (maker === "influencer") return { ok: true, id: await submitAiInfluencer(influencerModel(preset)) };
     const id = await submitImageEdit({ imageUrls: [], prompt: modelPrompt(preset), quality: "high", resolution: "1k", aspectRatio: "3:4", model: MODEL });
     return { ok: true, id };
   } catch (e) {

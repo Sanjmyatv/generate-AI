@@ -24,6 +24,13 @@ export const MODEL_PRESETS = [
 ] as const;
 export type ModelPreset = (typeof MODEL_PRESETS)[number]["id"];
 
+/** What makes the model's picture: AI Influencer (a sheet with a close-up and a full body) or Sunburst (one photo). */
+export const MODEL_MAKERS = [
+  { id: "influencer", label: "AI Influencer", price: "$0.05" },
+  { id: "sunburst", label: "Sunburst", price: "1 image" },
+] as const;
+export type ModelMaker = (typeof MODEL_MAKERS)[number]["id"];
+
 export const PRODUCT_STYLES = [
   { id: "studio", for: "clothing", label: "Студи", scene: "a clean photo studio with a plain warm light-grey backdrop and soft daylight" },
   { id: "street", for: "clothing", label: "Гудамж", scene: "a real Ulaanbaatar city street in daylight, the background softly out of focus" },
@@ -148,6 +155,31 @@ export function modelPrompt(preset: ModelPreset): string {
     "Wearing a plain fitted white t-shirt, plain blue jeans and white trainers. Plain light-grey backdrop, soft even daylight.",
     "An ordinary, believable face with real skin texture, small asymmetries and no heavy make-up. One person, one photo, no text.",
   ].join("\n");
+}
+
+/** AI Influencer's own option keys. It has no "average build", so those presets leave body_type to the description. */
+const INFLUENCER_LOOKS: Record<ModelPreset, Record<string, string[]>> = {
+  w20: { gender: ["female"], age: ["adult"], body_type: ["body_slim"], hair: ["hair_long"], hair_colour: ["hc_black"] },
+  w30: { gender: ["female"], age: ["adult"], hair_colour: ["hc_black"] },
+  "w-plus": { gender: ["female"], age: ["adult"], body_type: ["body_heavy"], hair: ["hair_long"], hair_colour: ["hc_black"] },
+  w50: { gender: ["female"], age: ["mature"], hair: ["hair_short"], hair_colour: ["hc_darkbrown"] },
+  m20: { gender: ["male"], age: ["adult"], body_type: ["body_athletic"], hair: ["hair_short"], hair_colour: ["hc_black"] },
+  m30: { gender: ["male"], age: ["adult"], hair: ["hair_short"], hair_colour: ["hc_black"], facial_hair: ["fh_stubble"] },
+  "m-plus": { gender: ["male"], age: ["adult"], body_type: ["body_heavy"], hair: ["hair_short"], hair_colour: ["hc_black"] },
+  m50: { gender: ["male"], age: ["mature"], hair: ["hair_short"], hair_colour: ["hc_grey"] },
+};
+
+/** The same ready-made model as an AI Influencer request. Its closest ethnicity is East Asian; the brief says Mongolian. */
+export function influencerModel(preset: ModelPreset): { selection: Record<string, string[]>; brief: string } {
+  const { look } = MODEL_PRESETS.find((m) => m.id === preset)!;
+  return {
+    selection: { ethnicity_origin_base: ["east_asian"], ...INFLUENCER_LOOKS[preset], aesthetic: ["casual"], accessory: ["acc_none"] },
+    brief: [
+      `${look[0].toUpperCase()}${look.slice(1)}. An invented person who does not resemble any celebrity.`,
+      "An ordinary, believable shop model: natural face with real skin texture and small asymmetries, no heavy make-up, calm expression.",
+      "Wearing a plain fitted white t-shirt, plain blue jeans and white trainers. Plain light-grey backdrop, soft even daylight. No text.",
+    ].join(" "),
+  };
 }
 
 function oneLine(s: string) {

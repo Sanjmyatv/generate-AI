@@ -218,6 +218,25 @@ export async function submitImageEdit(input: SubmitImageEditInput): Promise<stri
   return data.request_id;
 }
 
+/** Published price of one AI Influencer sheet (USD, before any account discount). */
+export const AI_INFLUENCER_USD = 0.05;
+
+/**
+ * Starts an AI Influencer character sheet: one invented person, a close-up and a full-body view in one 16:9 picture.
+ * Only the "normal" (realistic human) tier is used. `selection` keys come from GET models/higgsfield/ai-influencer/options.
+ * Docs: https://open.higgsfield.ai/models/higgsfield/ai-influencer/api-reference
+ */
+export async function submitAiInfluencer(input: { selection: Record<string, string[]>; brief: string }): Promise<string> {
+  const data = (await request("higgsfield/ai-influencer", {
+    method: "POST",
+    body: JSON.stringify({ tier: "normal", selection: input.selection, brief: input.brief }),
+  })) as { request_id?: unknown };
+  if (typeof data.request_id !== "string" || !data.request_id) {
+    throw new HiggsfieldError("Higgsfield did not return a request_id");
+  }
+  return data.request_id;
+}
+
 /**
  * Fetches a request and normalises Higgsfield's status vocabulary. For image jobs the
  * finished image URL comes back in `videoUrl`: TaskState is shared with the video providers.

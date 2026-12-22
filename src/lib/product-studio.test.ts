@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { productPrompt, SHOTS, shotList, validateProductInput, type ProductInput } from "./product-studio";
+import { influencerModel, MODEL_PRESETS, productPrompt, SHOTS, shotList, validateProductInput, type ProductInput } from "./product-studio";
 
 const shirt: ProductInput = {
   type: "clothing", name: "Улаан цамц", style: "studio", ratio: "3:4", resolution: "1k", quality: "high",
@@ -38,4 +38,13 @@ test("invalid input is refused", () => {
 
 test("a note stays on one line", () => {
   assert.match(productPrompt(shirt, 1, "buttons are\nblack"), /special care of it: buttons are black\.$/);
+});
+
+test("every ready-made model has an AI Influencer version that matches its description", () => {
+  for (const m of MODEL_PRESETS) {
+    const { selection, brief } = influencerModel(m.id);
+    assert.deepEqual(selection.gender, [m.id.startsWith("w") ? "female" : "male"]);
+    assert.match(brief, /Mongolian/);
+    for (const keys of Object.values(selection)) assert.equal(keys.length, 1);
+  }
 });
