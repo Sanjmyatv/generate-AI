@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { adjustUserCreditsAction } from "@/app/actions/admin-users";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { prisma } from "@/lib/db";
 import { getUserStats, getZodiacStats, MAX_ADJUSTMENT } from "@/lib/user-stats";
 import type { Prisma } from "@/generated/prisma/client";
@@ -11,7 +12,7 @@ const PAGE_SIZE = 50;
 const NOTICES: Record<string, string> = {
   added: "Credits added.",
   removed: "Credits removed.",
-  invalid: `Enter a whole number of credits, up to ${MAX_ADJUSTMENT.toLocaleString("en-US")} (a minus sign removes credits).`,
+  invalid: `Enter a whole number of credits, up to ${MAX_ADJUSTMENT.toLocaleString("en-US")}, then press Add or Remove.`,
   not_enough: "Not removed: the user doesn't have that many credits.",
   missing: "That user no longer exists.",
 };
@@ -19,7 +20,7 @@ const NOTICES: Record<string, string> = {
 const date = (d: Date) => d.toISOString().slice(0, 10);
 const mnt = (n: number) => `${n.toLocaleString("en-US")}₮`;
 
-/** Every user, newest first: search, balance, activity, and a box to add (or remove) credits by hand. */
+/** Every user, newest first: search, balance, activity, credits bought and used, and a box to add or remove credits by hand. */
 export default async function UsersPage({
   searchParams,
 }: {
@@ -71,6 +72,25 @@ export default async function UsersPage({
       })
     ).map((row) => [row.userId, row._sum.amountMnt ?? 0]),
   );
+
+  // What each user bought and really used (generations minus the ones refunded for failing), and when they last spent:
+  // the facts needed when someone asks for their money back.
+  const ledger = await prisma.creditLedger.groupBy({
+    by: ["userId", "reason"],
+    where: { userId: { in: users.map((u) => u.id) }, reason: { in: ["PURCHASE", "GENERATION", "REFUND"] } },
+    _sum: { delta: true },
+    _max: { createdAt: true },
+  });
+  const usage = new Map<string, { bought: number; used: number; last: Date | null }>();
+  for (const row of ledger) {
+    const u = usage.get(row.userId) ?? { bought: 0, used: 0, last: null };
+    const sum = Number(row._sum.delta ?? 0);
+    if (row.reason === "PURCHASE") u.bought += sum;
+    else u.used -= sum;
+    if (row.reason === "GENERATION") u.last = row._max.createdAt;
+    usage.set(row.userId, u);
+  }
+  const amountOf = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
   const pages = Math.max(1, Math.ceil(matching / PAGE_SIZE));
   const pageHref = (p: number) => `/admin/users?${new URLSearchParams({ ...(query ? { q: query } : {}), page: String(p) })}`;
@@ -159,6 +179,10 @@ export default async function UsersPage({
               <p className="text-xs text-foreground/50">
                 Joined {date(u.createdAt)} · {u._count.generations} generations · paid {mnt(spent.get(u.id) ?? 0)}
               </p>
+              <p className="text-xs text-foreground/50">
+                Credits bought {amountOf(usage.get(u.id)?.bought ?? 0)} · used {amountOf(usage.get(u.id)?.used ?? 0)}
+                {usage.get(u.id)?.last && ` · last used ${date(usage.get(u.id)!.last!)}`}
+              </p>
             </div>
             <p className="w-28 text-right">
               <span className="text-lg font-bold tabular-nums">{Number(u.credits).toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>
@@ -170,11 +194,19 @@ export default async function UsersPage({
               <input
                 name="amount"
                 inputMode="numeric"
-                placeholder="+100"
-                aria-label={`Credits to add for ${u.publicId}`}
+                placeholder="100"
+                aria-label={`Credits to add or remove for ${u.publicId}`}
                 className="w-24 rounded-xl border border-foreground/30 bg-transparent px-3 py-2 text-sm"
               />
-              <button className="btn-primary btn-compact">Add credits</button>
+              <button className="btn-primary btn-compact">Add</button>
+              <ConfirmButton
+                name="mode"
+                value="remove"
+                message={`Remove these credits from ${u.publicId}${u.email ? ` (${u.email})` : ""}? They have ${amountOf(Number(u.credits))}.`}
+                className="btn-glass btn-compact !text-red-300"
+              >
+                Remove
+              </ConfirmButton>
             </form>
           </li>
         ))}
