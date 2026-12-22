@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     return Response.json({ payment });
   } catch (e) {
     if (e instanceof PaymentError) {
-      const status = { not_configured: 503, package_unavailable: 404, too_many: 429, provider_error: 502 }[e.code];
+      const status = { not_configured: 503, package_unavailable: 404, too_many: 429, provider_error: 502, terms_required: 403 }[e.code];
       return Response.json({ error: e.code }, { status });
     }
     throw e;

@@ -754,6 +754,7 @@ export function GenerateFlow({
           >
             {generateLabel}
           </button>
+          <p className="text-center text-xs text-foreground/60">{t("gen.aiNote")}</p>
         </div>
       )}
 

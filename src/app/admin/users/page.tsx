@@ -58,6 +58,8 @@ export default async function UsersPage({
         isTest: true,
         isAdmin: true,
         createdAt: true,
+        termsAcceptedAt: true,
+        termsVersion: true,
         _count: { select: { generations: { where: { status: "COMPLETED" } } } },
       },
     }),
@@ -182,6 +184,9 @@ export default async function UsersPage({
               <p className="text-xs text-foreground/50">
                 Credits bought {amountOf(usage.get(u.id)?.bought ?? 0)} · used {amountOf(usage.get(u.id)?.used ?? 0)}
                 {usage.get(u.id)?.last && ` · last used ${date(usage.get(u.id)!.last!)}`}
+              </p>
+              <p className="text-xs text-foreground/50">
+                {u.termsAcceptedAt ? `Agreed to the terms ${date(u.termsAcceptedAt)} (version ${u.termsVersion})` : "Has not agreed to the terms yet"}
               </p>
             </div>
             <p className="w-28 text-right">
