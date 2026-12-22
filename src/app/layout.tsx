@@ -8,9 +8,11 @@ import { I18nProvider } from "@/components/I18nProvider";
 import { Nav } from "@/components/Nav";
 import { NewYearBar } from "@/components/NewYearBar";
 import { SiteMotion } from "@/components/SiteMotion";
+import { TermsGate } from "@/components/TermsGate";
 import { VisitTracker } from "@/components/VisitTracker";
 import { MESSAGES } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
+import { TERMS_VERSION } from "@/lib/terms";
 import { getUserById } from "@/lib/users";
 import "./globals.css";
 
@@ -103,6 +105,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <Nav user={user ? { name: user.name, email: user.email, credits: Number(user.credits) } : null} />
             <main className="mx-auto w-full max-w-[1760px] flex-1 px-3 sm:px-4 md:px-6 lg:px-8">{children}</main>
             <Footer />
+            {user && user.termsVersion !== TERMS_VERSION && <TermsGate version={TERMS_VERSION} />}
           </AuthConfigProvider>
         </I18nProvider>
       </body>

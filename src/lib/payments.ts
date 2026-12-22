@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { Prisma, type Payment } from "@/generated/prisma/client";
+import { TERMS_VERSION } from "@/lib/terms";
 import { checkInvoice, createInvoice, getPayment, qpayConfigured, type QPayInvoice } from "@/lib/qpay";
 
 /** A pending purchase of the same pack within this window reuses its QR instead of a new invoice. */
@@ -7,7 +8,7 @@ const REUSE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_PURCHASES_PER_HOUR = 10;
 
 export class PaymentError extends Error {
-  constructor(readonly code: "not_configured" | "package_unavailable" | "too_many" | "provider_error") {
+  constructor(readonly code: "not_configured" | "package_unavailable" | "too_many" | "provider_error" | "terms_required") {
     super(code);
   }
 }
@@ -49,6 +50,9 @@ export async function startPackagePurchase(input: {
   baseUrl: string;
 }): Promise<PublicPayment> {
   if (!qpayConfigured()) throw new PaymentError("not_configured");
+  // The site asks right after sign-up; checked here too, so every payment has an agreement behind it.
+  const buyer = await prisma.user.findUnique({ where: { id: input.userId }, select: { termsVersion: true } });
+  if (buyer?.termsVersion !== TERMS_VERSION) throw new PaymentError("terms_required");
   const pack = await prisma.creditPackage.findFirst({ where: { id: input.packageId, active: true } });
   if (!pack) throw new PaymentError("package_unavailable");
 
@@ -57,6 +61,7 @@ export async function startPackagePurchase(input: {
       userId: input.userId,
       packageId: pack.id,
       status: "PENDING",
+      termsVersion: TERMS_VERSION,
       providerRef: { not: null },
       createdAt: { gt: new Date(Date.now() - REUSE_WINDOW_MS) },
     },
@@ -70,7 +75,14 @@ export async function startPackagePurchase(input: {
   if (recent >= MAX_PURCHASES_PER_HOUR) throw new PaymentError("too_many");
 
   const payment = await prisma.payment.create({
-    data: { userId: input.userId, packageId: pack.id, amountMnt: pack.priceMnt, credits: pack.credits, status: "PENDING" },
+    data: {
+      userId: input.userId,
+      packageId: pack.id,
+      amountMnt: pack.priceMnt,
+      credits: pack.credits,
+      status: "PENDING",
+      termsVersion: TERMS_VERSION,
+    },
   });
   try {
     const invoice = await createInvoice({

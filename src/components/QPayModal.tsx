@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useT } from "@/components/I18nProvider";
 import { LoginModal } from "@/components/LoginModal";
 import { formatCredits } from "@/config/pricing";
+import { REFUND_DAYS } from "@/lib/terms";
 import { packName } from "@/lib/i18n/helpers";
 import type { TKey } from "@/lib/i18n/translate";
 import type { CreditPackage } from "@/types";
@@ -30,6 +31,7 @@ const ERROR_KEYS: Record<string, TKey> = {
   provider_error: "qpay.err.provider",
   too_many: "qpay.err.tooMany",
   package_unavailable: "qpay.err.unavailable",
+  terms_required: "qpay.err.terms",
 };
 
 /**
@@ -317,7 +319,8 @@ export function QPayModal({
                 ? t("qpay.select.creating")
                 : `${t("qpay.select.pay")}${selected ? ` · ${formatCredits(selected.priceMnt)}₮` : ""}`}
             </button>
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">
+            <p className="mt-3 text-center text-xs leading-relaxed text-foreground/80">{t("terms.refund", { days: REFUND_DAYS })}</p>
+            <p className="mt-2 text-center text-[11px] leading-relaxed text-muted">
               {t("qpay.terms.pre")}
               <Link href="/terms" target="_blank" className="text-foreground underline underline-offset-2">{t("qpay.terms.terms")}</Link>
               {t("qpay.terms.and")}
