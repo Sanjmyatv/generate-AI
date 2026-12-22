@@ -143,7 +143,7 @@ function Maker({ pictures, first, onCreated }: { pictures: Record<string, string
           type="button"
           className="btn-glass btn-compact"
           onClick={() => {
-            setLook(randomLook(look.ethnicity_origin_base?.[0] ?? "mongolian"));
+            setLook(randomLook(look));
             setQuick(null);
           }}
         >
@@ -216,7 +216,14 @@ function Maker({ pictures, first, onCreated }: { pictures: Record<string, string
       </details>
 
       <div className="space-y-3 border-t border-foreground/10 pt-4">
-        <p className="text-xs leading-relaxed text-foreground/60">{chosen.map(({ option }) => w(option.mn, option.en)).join(" · ")}</p>
+        {/* Right above the paid button, whichever tab is open: who is about to be made, gender and age first. */}
+        <p className="text-sm leading-relaxed text-foreground/60">
+          <strong className="text-base text-foreground">
+            {chosen.filter(({ id }) => id === "gender" || id === "age").map(({ option }) => w(option.mn, option.en)).join(", ")}
+          </strong>
+          {" · "}
+          {chosen.filter(({ id }) => id !== "gender" && id !== "age").map(({ option }) => w(option.mn, option.en)).join(" · ")}
+        </p>
         <button type="button" className="btn-primary w-full sm:w-auto" disabled={busy} onClick={create}>
           {busy ? w("Эхлүүлж байна…", "Starting…") : `${w("Инфлүенсер бүтээх", "Create influencer")} (${PRICE})`}
         </button>
