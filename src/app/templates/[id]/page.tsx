@@ -14,9 +14,9 @@ export default async function TemplatePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ g?: string }>;
+  searchParams: Promise<{ g?: string; i?: string }>;
 }) {
-  const [{ id }, { g }] = await Promise.all([params, searchParams]);
+  const [{ id }, { g, i }] = await Promise.all([params, searchParams]);
   // The 2027 Zodiac Vision is listed as an image template but has its own page.
   if (id === ZODIAC_TEMPLATE_ID) redirect(ZODIAC_PAGE);
   const admin = await getAdmin();
@@ -33,6 +33,12 @@ export default async function TemplatePage({
       ? await prisma.characterSheet.findUnique({ where: { userId: user.id }, select: { updatedAt: true } })
       : null;
 
+  // Opened from the influencer maker: that influencer takes the saved sheet's place. Only the owner's own is found.
+  const influencer =
+    user && template.usesCharacterSheet && typeof i === "string"
+      ? await prisma.influencer.findFirst({ where: { id: i, userId: user.id, contentType: { not: null } }, select: { id: true, name: true } })
+      : null;
+
   return (
     <GenerateFlow
       template={template}
@@ -40,6 +46,7 @@ export default async function TemplatePage({
       resumeId={g}
       credits={user ? Number(user.credits) : null}
       packages={packages}
+      influencer={influencer}
       savedSheetAt={sheet?.updatedAt.toISOString() ?? null}
     />
   );

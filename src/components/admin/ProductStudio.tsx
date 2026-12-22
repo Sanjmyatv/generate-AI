@@ -1,13 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { posterStatusAction } from "@/app/actions/poster-studio";
-import { createModelAction, productCostAction, saveModelAction, startProductAction } from "@/app/actions/product-studio";
+import { productCostAction, startProductAction } from "@/app/actions/product-studio";
+import { InfluencerTile, useWords } from "@/components/admin/InfluencerStudio";
 import { Chip, Step, UploadSlot, type Upload } from "@/components/admin/studio-ui";
 import {
   MAX_NOTE,
-  MODEL_MAKERS,
-  MODEL_PRESETS,
   PRODUCT_QUALITIES,
   PRODUCT_RATIOS,
   PRODUCT_RESOLUTIONS,
@@ -16,22 +16,16 @@ import {
   shotList,
   SHOTS,
   validateProductInput,
-  type ModelMaker,
-  type ModelPreset,
   type ProductInput,
   type ProductStyle,
   type ProductType,
 } from "@/lib/product-studio";
+import type { InfluencerSummary } from "@/lib/influencer";
 
 const field = "mt-1 w-full rounded-xl border border-foreground/30 bg-background px-3 py-2 text-sm";
 const POLL_MS = 4000;
-/** This browser remembers which ready-made models were already created, and the shop's contact line. */
-const MODELS_KEY = "zyro-product-models";
+/** This browser remembers the shop's contact line. */
 const CONTACT_KEY = "zyro-product-contact";
-
-type SavedModels = Record<string, { assetId: string; url: string } | undefined>;
-/** Each maker has its own saved picture of a model, so the two can be compared. Sunburst's came first and has the plain key. */
-const modelKey = (preset: ModelPreset, maker: ModelMaker) => (maker === "sunburst" ? preset : `${maker}:${preset}`);
 
 interface Job {
   id: string;
@@ -119,8 +113,28 @@ async function downloadWithPrice(job: Job, price: string, contact: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** Admin test: product photo → type → model → style → details → 4 photos → check against the real item → download. */
-export function ProductStudio() {
+/** A big tappable choice: an icon and a word. */
+function IconTile({ icon, label, active, onClick }: { icon: string; label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`flex min-h-24 flex-1 basis-32 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-3 transition ${
+        active ? "border-brand-light bg-brand/25 shadow-[0_0_18px_rgba(47,91,255,0.4)]" : "border-foreground/12 bg-foreground/5 hover:border-foreground/35"
+      }`}
+    >
+      <span className="text-3xl" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="text-sm font-medium">{label}</span>
+    </button>
+  );
+}
+
+/** Admin test: one product photo → influencer → style → 4 photos → check against the real item → download. */
+export function ProductStudio({ influencers, initialId }: { influencers: InfluencerSummary[]; initialId?: string }) {
+  const w = useWords();
   const [front, setFront] = useState<Upload | null>(null);
   const [back, setBack] = useState<Upload | null>(null);
   const [detail, setDetail] = useState<Upload | null>(null);
@@ -129,12 +143,9 @@ export function ProductStudio() {
   const [price, setPrice] = useState("");
   const [contact, setContact] = useState("");
 
-  const [preset, setPreset] = useState<ModelPreset>("w20");
-  const [maker, setMaker] = useState<ModelMaker>("influencer");
+  // Null: no person, for an object shown on its own.
+  const [influencerId, setInfluencerId] = useState<string | null>((influencers.find((x) => x.id === initialId) ?? influencers[0])?.id ?? null);
   const [own, setOwn] = useState<Upload | null>(null);
-  const [saved, setSaved] = useState<SavedModels>({});
-  const [creating, setCreating] = useState<{ key: string; taskId: string } | null>(null);
-  const [modelError, setModelError] = useState<string | null>(null);
 
   const [style, setStyle] = useState<ProductStyle>("studio");
   const [ratio, setRatio] = useState<ProductInput["ratio"]>("3:4");
@@ -152,14 +163,12 @@ export function ProductStudio() {
   // Read after the first render, so the server's HTML and the browser's match.
   useEffect(() => {
     const timer = setTimeout(() => {
-      setSaved(readStored<SavedModels>(MODELS_KEY, {}));
       setContact(readStored<string>(CONTACT_KEY, ""));
     }, 0);
     return () => clearTimeout(timer);
   }, []);
 
   const input: ProductInput = useMemo(() => {
-    const ready = saved[modelKey(preset, maker)];
     return {
       type,
       name,
@@ -170,9 +179,9 @@ export function ProductStudio() {
       front: front?.id ?? "",
       back: back?.id ?? null,
       detail: detail?.id ?? null,
-      model: type !== "clothing" ? null : own ? { kind: "upload", id: own.id } : ready ? { kind: "asset", id: ready.assetId } : null,
+      model: own ? { kind: "upload", id: own.id } : influencerId ? { kind: "influencer", id: influencerId } : null,
     };
-  }, [type, name, style, ratio, resolution, quality, front, back, detail, own, saved, preset, maker]);
+  }, [type, name, style, ratio, resolution, quality, front, back, detail, own, influencerId]);
   const missing = validateProductInput(input);
 
   // The price follows the choices (debounced so typing doesn't spam Higgsfield).
@@ -209,50 +218,6 @@ export function ProductStudio() {
     return () => clearInterval(timer);
   }, [pendingKey]);
 
-  // A ready-made model being created: when its picture is finished it is saved for good.
-  useEffect(() => {
-    if (!creating) return;
-    let cancelled = false;
-    let checking = false;
-    const timer = setInterval(async () => {
-      if (checking) return;
-      checking = true;
-      const [s] = await posterStatusAction([creating.taskId]).catch(() => []);
-      if (!cancelled && s?.status === "failed") {
-        setModelError(`The model failed${s.error ? `: ${s.error}` : "."}`);
-        setCreating(null);
-      } else if (!cancelled && s?.status === "completed") {
-        const result = await saveModelAction(creating.taskId).catch(() => ({ ok: false as const, error: "Could not save the model." }));
-        if (!cancelled) {
-          if (result.ok) {
-            setSaved((prev) => {
-              const next = { ...prev, [creating.key]: { assetId: result.assetId, url: result.url } };
-              store(MODELS_KEY, next);
-              return next;
-            });
-          } else setModelError(result.error);
-          setCreating(null);
-        }
-      }
-      checking = false;
-    }, POLL_MS);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
-  }, [creating]);
-
-  const madeBy = MODEL_MAKERS.find((m) => m.id === maker)!;
-
-  async function createModel() {
-    setModelError(null);
-    setBusy(true);
-    const result = await createModelAction(preset, maker).catch(() => ({ ok: false as const, error: "Could not create the model." }));
-    setBusy(false);
-    if (result.ok) setCreating({ key: modelKey(preset, maker), taskId: result.id });
-    else setModelError(result.error);
-  }
-
   async function start(from: ProductInput, original: string, shots: number[], title: string, note = "") {
     setBusy(true);
     setError(null);
@@ -262,7 +227,7 @@ export function ProductStudio() {
       setError(result.error);
       return false;
     }
-    const names = shotList(from.type, Boolean(from.back));
+    const names = shotList(from.type, Boolean(from.back), Boolean(from.model));
     const failed = result.started.filter((s) => !s.id);
     if (failed.length) setError(`${failed.length} of ${shots.length} did not start. ${failed[0].error ?? ""}`);
     setJobs((prev) => [
@@ -276,164 +241,111 @@ export function ProductStudio() {
 
   async function generate() {
     if (!front) return;
-    // The label says which maker the model came from, for comparing two sets side by side.
-    const from = input.model?.kind === "asset" ? ` · ${madeBy.label}` : "";
+    const person = input.model?.kind === "influencer" ? influencers.find((x) => x.id === influencerId)?.name : null;
+    const from = person ? ` · ${person}` : "";
     if (await start(input, front.preview, Array.from({ length: SHOTS }, (_, i) => i), `Set ${round.current + 1}${from}`)) round.current += 1;
   }
 
   const judge = (id: string, verdict: Job["verdict"]) => setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, verdict } : j)));
   const judged = jobs.filter((j) => j.verdict);
   const matches = judged.filter((j) => j.verdict === "match").length;
-  const savedModel = saved[modelKey(preset, maker)];
 
   return (
-    <div className="space-y-5">
-      <Step n={1} title="Product photos">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <UploadSlot label="Front *" upload={front} onChange={setFront} />
-          <UploadSlot label="Back (optional)" upload={back} onChange={setBack} />
-          <UploadSlot label="Close-up (optional)" upload={detail} onChange={setDetail} />
-        </div>
-        <p className="text-xs text-foreground/50">
-          Lay the item flat or hang it up in daylight. The back and a close-up of the fabric or logo make the result more accurate.
+    <div className="space-y-5 pt-6">
+      <div>
+        <h1 className="text-2xl font-bold">{w("Бүтээгдэхүүний зураг", "Product Studio")} (test)</h1>
+        <p className="text-sm text-foreground/60">
+          {w("Зөвхөн админд. Зураг бүр Higgsfield дээр төлбөртэй; таны кредитээс хасахгүй.", "Admin only. Each photo is a real, paid Higgsfield generation; your credits are not charged.")}
         </p>
-      </Step>
+      </div>
 
-      <Step n={2} title="What is it?">
-        <div className="flex flex-wrap gap-2">
+      <Step n={1} title={w("Бүтээгдэхүүнээ оруул", "Add your product")}>
+        <UploadSlot label={w("Нэг зураг хангалттай. Өдрийн гэрэлд, бүтнээр нь аваарай.", "One photo is enough. Take it in daylight with the whole item visible.")} upload={front} onChange={setFront} />
+        <div className="flex gap-3">
           {PRODUCT_TYPES.map((t) => (
-            <Chip
+            <IconTile
               key={t.id}
+              icon={t.icon}
+              label={t.label}
               active={t.id === type}
               onClick={() => {
                 setType(t.id);
                 setStyle(PRODUCT_STYLES.find((s) => s.for === t.id)!.id);
               }}
-            >
-              {t.label}
-            </Chip>
+            />
           ))}
         </div>
-        <p className="text-xs text-foreground/50">{PRODUCT_TYPES.find((t) => t.id === type)!.hint}</p>
-        <label className="block text-sm">
-          <span className="text-foreground/70">Product name *</span>
-          <input value={name} maxLength={80} placeholder="Улаан ноосон цамц" onChange={(e) => setName(e.target.value)} className={field} />
-        </label>
       </Step>
 
-      {type === "clothing" && (
-        <Step n={3} title="Model">
-          <div className={`flex flex-wrap gap-2 ${own ? "pointer-events-none opacity-40" : ""}`}>
-            {MODEL_PRESETS.map((m) => (
-              <Chip key={m.id} active={m.id === preset} onClick={() => setPreset(m.id)}>
-                {m.label}
-                {saved[modelKey(m.id, maker)] ? " ✓" : ""}
-              </Chip>
+      <Step n={2} title={w("Хэн харуулах вэ?", "Who shows it?")}>
+        <div className={`flex gap-3 overflow-x-auto pb-2 ${own ? "pointer-events-none opacity-40" : ""}`}>
+          {influencers.map((x) => (
+            <InfluencerTile key={x.id} influencer={x} active={x.id === influencerId} onClick={() => setInfluencerId(x.id)} />
+          ))}
+          {type === "object" && (
+            <button type="button" aria-pressed={influencerId === null} onClick={() => setInfluencerId(null)} className="w-28 shrink-0 text-center">
+              <span className={`flex aspect-square items-center justify-center rounded-2xl border-2 bg-foreground/5 text-3xl ${influencerId === null ? "border-brand-light" : "border-transparent hover:border-foreground/30"}`}>
+                📦
+              </span>
+              <span className="mt-1.5 block text-xs font-medium">{w("Хүнгүй", "No person")}</span>
+            </button>
+          )}
+          <Link href="/admin/influencer" className="w-28 shrink-0 text-center">
+            <span className="flex aspect-square items-center justify-center rounded-2xl border-2 border-dashed border-foreground/30 text-3xl hover:border-foreground/60">+</span>
+            <span className="mt-1.5 block text-xs font-medium">{w("Шинэ инфлүенсер", "New influencer")}</span>
+          </Link>
+        </div>
+      </Step>
+
+      <Step n={3} title={w("Хаана?", "Where?")}>
+        <div className="flex flex-wrap gap-3">
+          {PRODUCT_STYLES.filter((s) => s.for === type).map((s) => (
+            <IconTile key={s.id} icon={s.icon} label={s.label} active={s.id === style} onClick={() => setStyle(s.id)} />
+          ))}
+        </div>
+      </Step>
+
+      <details className="glass-panel rounded-2xl p-5">
+        <summary className="cursor-pointer text-sm font-medium text-foreground/75">
+          {w("Нэмэлт тохиргоо (заавал биш)", "More options (not needed)")}
+        </summary>
+        <div className="mt-4 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <UploadSlot label={w("Ар тал", "Back")} upload={back} onChange={setBack} />
+            <UploadSlot label={w("Ойрын зураг", "Close-up")} upload={detail} onChange={setDetail} />
+            <UploadSlot label={w("Өөрийн моделийн зураг", "Photo of your own model")} upload={own} onChange={setOwn} />
+          </div>
+          <p className="text-xs text-foreground/50">
+            {w("Ар тал, ойрын зураг нэмбэл илүү яг таарна. Зөвхөн зөвшөөрөл өгсөн хүний зургийг ашиглаарай.", "The back and a close-up make the result more accurate. Only use photos of people who agreed to it.")}
+          </p>
+          <label className="block text-sm">
+            <span className="text-foreground/70">{w("Бүтээгдэхүүний нэр", "Product name")}</span>
+            <input value={name} maxLength={80} placeholder="Улаан ноосон цамц" onChange={(e) => setName(e.target.value)} className={field} />
+          </label>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            {(
+              [
+                ["Ratio", PRODUCT_RATIOS, ratio, setRatio],
+                ["Size", PRODUCT_RESOLUTIONS, resolution, setResolution],
+                ["Quality", PRODUCT_QUALITIES, quality, setQuality],
+              ] as [string, readonly string[], string, (v: never) => void][]
+            ).map(([title, options, value, set]) => (
+              <div key={title} className="flex items-center gap-2">
+                <span className="text-foreground/70">{title}</span>
+                {options.map((o) => (
+                  <Chip key={o} active={o === value} onClick={() => set(o as never)}>
+                    {o}
+                  </Chip>
+                ))}
+              </div>
             ))}
           </div>
-          {!own && (
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-foreground/70">Made with</span>
-              {MODEL_MAKERS.map((m) => (
-                <Chip key={m.id} active={m.id === maker} onClick={() => setMaker(m.id)}>
-                  {m.label}
-                </Chip>
-              ))}
-            </div>
-          )}
-          {!own && (
-            <div className="flex flex-wrap items-center gap-4">
-              {savedModel && (
-                // eslint-disable-next-line @next/next/no-img-element -- our own asset
-                <img src={savedModel.url} alt="Selected model" className="h-40 rounded-xl object-cover" />
-              )}
-              <div className="space-y-2">
-                <button type="button" className={savedModel ? "btn-glass btn-compact" : "btn-primary"} disabled={busy || creating !== null} onClick={createModel}>
-                  {creating ? "Creating… (about 1 minute)" : savedModel ? `Make a different face (${madeBy.price})` : `Create this model (${madeBy.price})`}
-                </button>
-                <p className="max-w-sm text-xs text-foreground/50">
-                  Created once and saved in this browser, so all four photos show the same person.
-                </p>
-              </div>
-            </div>
-          )}
-          {modelError && <p className="text-sm text-red-400">{modelError}</p>}
-          <div className="border-t border-foreground/10 pt-3">
-            <UploadSlot label="Or use your own model: a full-body photo or a character sheet" upload={own} onChange={setOwn} />
-            <p className="mt-1 text-xs text-foreground/50">Only use photos of people who agreed to it.</p>
-          </div>
-        </Step>
-      )}
-
-      <Step n={type === "clothing" ? 4 : 3} title="Style">
-        <div className="flex flex-wrap gap-2">
-          {PRODUCT_STYLES.filter((s) => s.for === type).map((s) => (
-            <Chip key={s.id} active={s.id === style} onClick={() => setStyle(s.id)}>
-              {s.label}
-            </Chip>
-          ))}
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          {(
-            [
-              ["Ratio", PRODUCT_RATIOS, ratio, setRatio],
-              ["Size", PRODUCT_RESOLUTIONS, resolution, setResolution],
-              ["Quality", PRODUCT_QUALITIES, quality, setQuality],
-            ] as [string, readonly string[], string, (v: never) => void][]
-          ).map(([title, options, value, set]) => (
-            <div key={title} className="flex items-center gap-2">
-              <span className="text-foreground/70">{title}</span>
-              {options.map((o) => (
-                <Chip key={o} active={o === value} onClick={() => set(o as never)}>
-                  {o}
-                </Chip>
-              ))}
-            </div>
-          ))}
-        </div>
-      </Step>
+      </details>
 
-      <Step n={type === "clothing" ? 5 : 4} title="Price and contact (optional)">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm">
-            <span className="text-foreground/70">Price</span>
-            <input value={price} maxLength={30} placeholder="89,000₮" onChange={(e) => setPrice(e.target.value)} className={field} />
-          </label>
-          <label className="block text-sm">
-            <span className="text-foreground/70">Shop and phone</span>
-            <input
-              value={contact}
-              maxLength={80}
-              placeholder="Манай дэлгүүр · 9911 0000"
-              onChange={(e) => {
-                setContact(e.target.value);
-                store(CONTACT_KEY, e.target.value);
-              }}
-              className={field}
-            />
-          </label>
-        </div>
-        <p className="text-xs text-foreground/50">Never sent to the AI. zyro writes it on the finished photo with a real font, so it is always spelled right.</p>
-      </Step>
-
-      <Step n={type === "clothing" ? 6 : 5} title={`Generate ${SHOTS} photos`}>
+      <section className="glass-panel space-y-3 rounded-2xl p-5">
         <div className="text-sm text-foreground/60">
-          {missing === "Choose a model." ? (
-            // Picking a ready-made model is not enough: its picture has to be made once first.
-            <div className="space-y-2">
-              <p>
-                {creating
-                  ? "Your model is being created. This button turns on when it is ready (about 1 minute)."
-                  : "One step left: this model has no picture yet. Create it once, then you can generate."}
-              </p>
-              {!creating && (
-                <button type="button" className="btn-primary" disabled={busy} onClick={createModel}>
-                  Create this model ({madeBy.price})
-                </button>
-              )}
-              {modelError && <p className="text-red-400">{modelError}</p>}
-            </div>
-          ) : missing ? (
+          {missing ? (
             <p>{missing}</p>
           ) : cost ? (
             <p>
@@ -449,14 +361,14 @@ export function ProductStudio() {
             </>
           )}
         </div>
-        <button type="button" className="btn-primary" disabled={Boolean(missing) || busy} onClick={generate}>
-          {jobs.length ? `Generate ${SHOTS} new photos` : `Generate ${SHOTS} photos`}
+        <button type="button" className="btn-primary w-full sm:w-auto" disabled={Boolean(missing) || busy} onClick={generate}>
+          {jobs.length ? w(`Дахин ${SHOTS} зураг`, `Generate ${SHOTS} new photos`) : w(`${SHOTS} зураг бүтээх`, `Generate ${SHOTS} photos`)}
         </button>
         {error && <p className="text-sm text-red-400">{error}</p>}
-      </Step>
+      </section>
 
       {jobs.length > 0 && (
-        <Step n={type === "clothing" ? 7 : 6} title="Does it match the real product?">
+        <Step n={4} title={w("Жинхэнэтэй таарч байна уу?", "Does it match the real product?")}>
           <p className="text-sm text-foreground/60">
             Compare colour, pattern, buttons, logo and cut with your photo.{" "}
             {judged.length > 0 && (
@@ -465,6 +377,25 @@ export function ProductStudio() {
               </strong>
             )}
           </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="text-foreground/70">{w("Зураг дээр бичих үнэ", "Price to write on the photo")}</span>
+              <input value={price} maxLength={30} placeholder="89,000₮" onChange={(e) => setPrice(e.target.value)} className={field} />
+            </label>
+            <label className="block text-sm">
+              <span className="text-foreground/70">{w("Дэлгүүр, утас", "Shop and phone")}</span>
+              <input
+                value={contact}
+                maxLength={80}
+                placeholder="Манай дэлгүүр · 9911 0000"
+                onChange={(e) => {
+                  setContact(e.target.value);
+                  store(CONTACT_KEY, e.target.value);
+                }}
+                className={field}
+              />
+            </label>
+          </div>
           <div className="grid gap-5 sm:grid-cols-2">
             {jobs.map((j) => (
               <div key={j.id} className="space-y-2">

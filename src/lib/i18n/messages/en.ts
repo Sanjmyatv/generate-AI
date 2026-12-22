@@ -438,6 +438,7 @@ export const en = {
   "sheet.browseVideos": "Try it in a video",
   "sheet.use": "Use your character sheet",
   "sheet.useHint": "More consistent than a selfie",
+  "influencer.useHint": "Your AI influencer stars in this video",
   "sheet.yours": "Your character sheet",
   "sheet.uploadInstead": "Upload a photo instead",
   "sheet.tip": "Want a more consistent video? Make your character sheet first.",
