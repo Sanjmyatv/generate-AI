@@ -9,6 +9,7 @@ import {
   posterStatusAction,
   startPostersAction,
 } from "@/app/actions/poster-studio";
+import { Chip, Step, UploadSlot, type Upload } from "@/components/admin/studio-ui";
 import {
   POSTER_CATEGORIES,
   POSTER_DIRECTIONS,
@@ -34,89 +35,6 @@ interface Job {
   status: "pending" | "completed" | "failed";
   url?: string;
   error?: string;
-}
-
-interface Upload {
-  id: string;
-  preview: string;
-}
-
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
-  return (
-    <section className="glass-panel space-y-3 rounded-2xl p-5">
-      <h2 className="text-lg font-semibold">
-        <span className="mr-2 text-foreground/40">{n}.</span>
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className={`btn-compact ${active ? "btn-primary" : "btn-glass"}`}>
-      {children}
-    </button>
-  );
-}
-
-function UploadSlot({
-  label,
-  upload,
-  onChange,
-}: {
-  label: string;
-  upload: Upload | null;
-  onChange: (u: Upload | null) => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function pick(file: File | undefined) {
-    if (!file) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const body = new FormData();
-      body.append("file", file);
-      const res = await fetch("/api/uploads", { method: "POST", body });
-      const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
-      if (!res.ok || !data.id) throw new Error(data.error ?? "upload_failed");
-      onChange({ id: data.id, preview: URL.createObjectURL(file) });
-    } catch (e) {
-      setError(e instanceof Error && e.message === "invalid_image" ? "Use a JPG, PNG or WebP under 8 MB." : "Upload failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="space-y-2">
-      <div className="text-sm text-foreground/70">{label}</div>
-      {upload ? (
-        <div className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-          <img src={upload.preview} alt="" className="h-20 w-20 rounded-lg object-cover" />
-          <button type="button" className="btn-glass btn-compact" onClick={() => onChange(null)}>
-            Remove
-          </button>
-        </div>
-      ) : (
-        <label className="btn-glass btn-compact inline-block cursor-pointer">
-          {busy ? "Uploading…" : "Choose image"}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="hidden"
-            disabled={busy}
-            onChange={(e) => pick(e.target.files?.[0])}
-          />
-        </label>
-      )}
-      {error && <p className="text-xs text-red-400">{error}</p>}
-    </div>
-  );
 }
 
 /** Admin test of the Poster Studio flow: category → text → photos → direction → price → 3 variations → edit → download. */
