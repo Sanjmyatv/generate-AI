@@ -6,6 +6,7 @@ import { createModelAction, productCostAction, saveModelAction, startProductActi
 import { Chip, Step, UploadSlot, type Upload } from "@/components/admin/studio-ui";
 import {
   MAX_NOTE,
+  MODEL_MAKERS,
   MODEL_PRESETS,
   PRODUCT_QUALITIES,
   PRODUCT_RATIOS,
@@ -15,6 +16,7 @@ import {
   shotList,
   SHOTS,
   validateProductInput,
+  type ModelMaker,
   type ModelPreset,
   type ProductInput,
   type ProductStyle,
@@ -27,7 +29,9 @@ const POLL_MS = 4000;
 const MODELS_KEY = "zyro-product-models";
 const CONTACT_KEY = "zyro-product-contact";
 
-type SavedModels = Partial<Record<ModelPreset, { assetId: string; url: string }>>;
+type SavedModels = Record<string, { assetId: string; url: string } | undefined>;
+/** Each maker has its own saved picture of a model, so the two can be compared. Sunburst's came first and has the plain key. */
+const modelKey = (preset: ModelPreset, maker: ModelMaker) => (maker === "sunburst" ? preset : `${maker}:${preset}`);
 
 interface Job {
   id: string;
@@ -126,9 +130,10 @@ export function ProductStudio() {
   const [contact, setContact] = useState("");
 
   const [preset, setPreset] = useState<ModelPreset>("w20");
+  const [maker, setMaker] = useState<ModelMaker>("influencer");
   const [own, setOwn] = useState<Upload | null>(null);
   const [saved, setSaved] = useState<SavedModels>({});
-  const [creating, setCreating] = useState<{ preset: ModelPreset; taskId: string } | null>(null);
+  const [creating, setCreating] = useState<{ key: string; taskId: string } | null>(null);
   const [modelError, setModelError] = useState<string | null>(null);
 
   const [style, setStyle] = useState<ProductStyle>("studio");
@@ -154,7 +159,7 @@ export function ProductStudio() {
   }, []);
 
   const input: ProductInput = useMemo(() => {
-    const ready = saved[preset];
+    const ready = saved[modelKey(preset, maker)];
     return {
       type,
       name,
@@ -167,7 +172,7 @@ export function ProductStudio() {
       detail: detail?.id ?? null,
       model: type !== "clothing" ? null : own ? { kind: "upload", id: own.id } : ready ? { kind: "asset", id: ready.assetId } : null,
     };
-  }, [type, name, style, ratio, resolution, quality, front, back, detail, own, saved, preset]);
+  }, [type, name, style, ratio, resolution, quality, front, back, detail, own, saved, preset, maker]);
   const missing = validateProductInput(input);
 
   // The price follows the choices (debounced so typing doesn't spam Higgsfield).
@@ -221,7 +226,7 @@ export function ProductStudio() {
         if (!cancelled) {
           if (result.ok) {
             setSaved((prev) => {
-              const next = { ...prev, [creating.preset]: { assetId: result.assetId, url: result.url } };
+              const next = { ...prev, [creating.key]: { assetId: result.assetId, url: result.url } };
               store(MODELS_KEY, next);
               return next;
             });
@@ -237,12 +242,14 @@ export function ProductStudio() {
     };
   }, [creating]);
 
+  const madeBy = MODEL_MAKERS.find((m) => m.id === maker)!;
+
   async function createModel() {
     setModelError(null);
     setBusy(true);
-    const result = await createModelAction(preset).catch(() => ({ ok: false as const, error: "Could not create the model." }));
+    const result = await createModelAction(preset, maker).catch(() => ({ ok: false as const, error: "Could not create the model." }));
     setBusy(false);
-    if (result.ok) setCreating({ preset, taskId: result.id });
+    if (result.ok) setCreating({ key: modelKey(preset, maker), taskId: result.id });
     else setModelError(result.error);
   }
 
@@ -269,13 +276,15 @@ export function ProductStudio() {
 
   async function generate() {
     if (!front) return;
-    if (await start(input, front.preview, Array.from({ length: SHOTS }, (_, i) => i), `Set ${round.current + 1}`)) round.current += 1;
+    // The label says which maker the model came from, for comparing two sets side by side.
+    const from = input.model?.kind === "asset" ? ` · ${madeBy.label}` : "";
+    if (await start(input, front.preview, Array.from({ length: SHOTS }, (_, i) => i), `Set ${round.current + 1}${from}`)) round.current += 1;
   }
 
   const judge = (id: string, verdict: Job["verdict"]) => setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, verdict } : j)));
   const judged = jobs.filter((j) => j.verdict);
   const matches = judged.filter((j) => j.verdict === "match").length;
-  const savedModel = saved[preset];
+  const savedModel = saved[modelKey(preset, maker)];
 
   return (
     <div className="space-y-5">
@@ -318,10 +327,20 @@ export function ProductStudio() {
             {MODEL_PRESETS.map((m) => (
               <Chip key={m.id} active={m.id === preset} onClick={() => setPreset(m.id)}>
                 {m.label}
-                {saved[m.id] ? " ✓" : ""}
+                {saved[modelKey(m.id, maker)] ? " ✓" : ""}
               </Chip>
             ))}
           </div>
+          {!own && (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-foreground/70">Made with</span>
+              {MODEL_MAKERS.map((m) => (
+                <Chip key={m.id} active={m.id === maker} onClick={() => setMaker(m.id)}>
+                  {m.label}
+                </Chip>
+              ))}
+            </div>
+          )}
           {!own && (
             <div className="flex flex-wrap items-center gap-4">
               {savedModel && (
@@ -330,7 +349,7 @@ export function ProductStudio() {
               )}
               <div className="space-y-2">
                 <button type="button" className={savedModel ? "btn-glass btn-compact" : "btn-primary"} disabled={busy || creating !== null} onClick={createModel}>
-                  {creating ? "Creating… (about 1 minute)" : savedModel ? "Make a different face (1 image)" : "Create this model (1 image)"}
+                  {creating ? "Creating… (about 1 minute)" : savedModel ? `Make a different face (${madeBy.price})` : `Create this model (${madeBy.price})`}
                 </button>
                 <p className="max-w-sm text-xs text-foreground/50">
                   Created once and saved in this browser, so all four photos show the same person.
@@ -399,7 +418,22 @@ export function ProductStudio() {
 
       <Step n={type === "clothing" ? 6 : 5} title={`Generate ${SHOTS} photos`}>
         <div className="text-sm text-foreground/60">
-          {missing ? (
+          {missing === "Choose a model." ? (
+            // Picking a ready-made model is not enough: its picture has to be made once first.
+            <div className="space-y-2">
+              <p>
+                {creating
+                  ? "Your model is being created. This button turns on when it is ready (about 1 minute)."
+                  : "One step left: this model has no picture yet. Create it once, then you can generate."}
+              </p>
+              {!creating && (
+                <button type="button" className="btn-primary" disabled={busy} onClick={createModel}>
+                  Create this model ({madeBy.price})
+                </button>
+              )}
+              {modelError && <p className="text-red-400">{modelError}</p>}
+            </div>
+          ) : missing ? (
             <p>{missing}</p>
           ) : cost ? (
             <p>
