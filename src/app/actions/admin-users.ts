@@ -9,13 +9,14 @@ import { MAX_ADJUSTMENT } from "@/lib/user-stats";
 
 /**
  * Adds credits to a user's balance by hand (a gift, a goodwill refund, a payment settled outside QPay), or removes them
- * with a negative amount. Recorded in the credit ledger as an ADJUSTMENT, so the balance always matches its history.
+ * with the "Remove" button (mode=remove) or a negative amount. Recorded in the credit ledger as an ADJUSTMENT, so the balance always matches its history.
  * A removal never takes the balance below zero.
  */
 export async function adjustUserCreditsAction(form: FormData) {
   const admin = await requireAdmin();
   const userId = String(form.get("userId") ?? "");
-  const amount = Number(String(form.get("amount") ?? "").trim());
+  const typed = Number(String(form.get("amount") ?? "").trim());
+  const amount = form.get("mode") === "remove" ? 0 - Math.abs(typed) : typed;
   const back = String(form.get("back") ?? "/admin/users");
   const to = (notice: string, extra = "") => {
     const url = new URL(back, "http://x");
