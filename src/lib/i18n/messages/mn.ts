@@ -436,6 +436,7 @@ export const mn: Messages = {
   "sheet.browseVideos": "Видеонд туршиж үзэх",
   "sheet.use": "Character sheet-ээ ашиглах",
   "sheet.useHint": "Селфигээс илүү тогтвортой",
+  "influencer.useHint": "Энэ видеонд таны AI инфлүенсер тоглоно",
   "sheet.yours": "Таны character sheet",
   "sheet.uploadInstead": "Оронд нь зураг оруулах",
   "sheet.tip": "Илүү ижил видео хүсэж байна уу? Эхлээд character sheet-ээ үүсгээрэй.",

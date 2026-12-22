@@ -20,7 +20,7 @@ export function shapeOf(ratio: string) {
  * A template tile, kept minimal: the picture itself is the card (rounded, no frame), with the name and the kind,
  * length and price in plain text underneath. A video preview plays on hover; the picture zooms in a touch.
  */
-export function TemplateCard({ template, className = "" }: { template: Template; className?: string }) {
+export function TemplateCard({ template, className = "", query = "" }: { template: Template; className?: string; /** Added to the link, e.g. "?i=…" to open the template with an influencer. */ query?: string }) {
   const t = useT();
   const name = templateName(template, useLocale());
   const [hover, setHover] = useState(false);
@@ -39,7 +39,7 @@ export function TemplateCard({ template, className = "" }: { template: Template;
 
   return (
     <Link
-      href={`/templates/${template.id}`}
+      href={`/templates/${template.id}${query}`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onFocus={() => setHover(true)}

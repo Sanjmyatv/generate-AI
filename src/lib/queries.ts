@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { supportedImageRatios } from "@/lib/higgsfield";
+import { parseGenjutsuConfig, supportedImageRatios } from "@/lib/higgsfield";
 import { isCharacterSheetConfig } from "@/lib/character-sheet";
 import { ratioSettings } from "@/lib/ratio";
 import { getTrendingIds } from "@/lib/trending";
@@ -81,6 +81,12 @@ async function activeTemplates() {
     orderBy: { createdAt: "desc" },
     include: { categories: { select: { categoryId: true } } },
   });
+}
+
+/** The videos an influencer can star in: active Genjutsu templates that have their source video. */
+export async function getInfluencerVideos(): Promise<Template[]> {
+  const templates = await activeTemplates();
+  return templates.filter((t) => t.type === "VIDEO" && parseGenjutsuConfig(t.generationConfig)).map((t) => toTemplate(t, new Set()));
 }
 
 /** Visible, non-system categories in the admin's order: what the chips and rows are made of. */

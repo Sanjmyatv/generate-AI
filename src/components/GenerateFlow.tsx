@@ -203,8 +203,11 @@ export function GenerateFlow({
   credits,
   packages,
   savedSheetAt = null,
+  influencer = null,
 }: {
   template: Template;
+  /** An AI influencer the user opened this template with; used exactly like a saved character sheet. */
+  influencer?: { id: string; name: string } | null;
   /** When the signed-in user saved a character sheet (ISO), for templates that can use one; null otherwise. */
   savedSheetAt?: string | null;
   isAuthenticated: boolean;
@@ -234,16 +237,19 @@ export function GenerateFlow({
   const [imageTier, setImageTier] = useState("1k");
   // Image ratio: "auto" follows the photo; a chip the user picked overrides it and survives a change of photo.
   const [ratio, setRatio] = useState("auto");
-  // Face swap or full-body change, when the template lets the user choose; its photo type is the default.
-  const [swap, setSwap] = useState<PhotoRequirement>(template.photoRequirement);
+  // Face swap or full-body change, when the template lets the user choose; its photo type is the default, except that an
+  // influencer replaces the whole person.
+  const [swap, setSwap] = useState<PhotoRequirement>(influencer ? "full-body" : template.photoRequirement);
   const [detectedFor, setDetectedFor] = useState<{ file: File; ratio: string | null } | null>(null);
   // The live balance shared with the header: it moves at once when this generation is charged or refunded.
   const balance = useLiveCredits(credits);
   const [elapsed, setElapsed] = useState(0);
   // The saved character sheet, offered for the first person in Genjutsu videos (on by default when there is one).
-  const [hasSheet, setHasSheet] = useState(Boolean(savedSheetAt));
+  const [hasSheet, setHasSheet] = useState(Boolean(savedSheetAt || influencer));
   const [useSheet, setUseSheet] = useState(true);
   const sheetActive = template.usesCharacterSheet && hasSheet && useSheet;
+  const sheetImage = influencer ? `/api/influencer/${influencer.id}/image` : `/api/character-sheet/image?v=${encodeURIComponent(savedSheetAt ?? "")}`;
+  const sheetName = influencer?.name ?? t("sheet.yours");
   const [guideOpen, setGuideOpen] = useState(false);
   // Character sheet maker: the outfit, and saving the result for later videos.
   const [outfit, setOutfit] = useState<Outfit>("keep");
@@ -338,7 +344,7 @@ export function GenerateFlow({
       // With the character sheet on, the first person gets a fresh copy of the saved sheet instead of a photo.
       const filled = photos.flatMap((p, slot) =>
         sheetActive && slot === 0
-          ? [{ slot, upload: () => postJson<{ id: string }>("/api/character-sheet/use", {}).then((r) => r.id) }]
+          ? [{ slot, upload: () => postJson<{ id: string }>(influencer ? `/api/influencer/${influencer.id}/use` : "/api/character-sheet/use", {}).then((r) => r.id) }]
           : p
             ? [{ slot, upload: () => uploadPhoto(p, forPhoto) }]
             : [],
@@ -579,22 +585,24 @@ export function GenerateFlow({
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/api/character-sheet/image?v=${encodeURIComponent(savedSheetAt ?? "")}`}
-                  alt={t("sheet.yours")}
+                  src={sheetImage}
+                  alt={sheetName}
                   className="h-14 w-20 shrink-0 rounded-lg bg-black/30 object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">{t("sheet.use")}</p>
-                  <p className="text-xs text-foreground/60">{t("sheet.useHint")}</p>
-                  <button type="button" onClick={removeSheet} className="mt-0.5 text-[11px] text-foreground/45 underline">
+                  <p className="text-sm font-semibold">{influencer ? influencer.name : t("sheet.use")}</p>
+                  <p className="text-xs text-foreground/60">{t(influencer ? "influencer.useHint" : "sheet.useHint")}</p>
+                  {!influencer && (
+                    <button type="button" onClick={removeSheet} className="mt-0.5 text-[11px] text-foreground/45 underline">
                     {t("sheet.delete")}
                   </button>
+                  )}
                 </div>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={useSheet}
-                  aria-label={t("sheet.use")}
+                  aria-label={influencer ? influencer.name : t("sheet.use")}
                   onClick={() => setUseSheet((v) => !v)}
                   className={`relative h-7 w-12 shrink-0 rounded-full transition ${useSheet ? "bg-brand" : "bg-white/15"}`}
                 >
@@ -625,11 +633,11 @@ export function GenerateFlow({
                   <div key={i} className="text-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`/api/character-sheet/image?v=${encodeURIComponent(savedSheetAt ?? "")}`}
-                      alt={t("sheet.yours")}
+                      src={sheetImage}
+                      alt={sheetName}
                       className="aspect-square w-full rounded-[22px] border border-brand bg-black/30 object-cover shadow-[0_0_24px_rgba(47,91,255,0.35)]"
                     />
-                    <span className="mt-2 block text-[13px] font-semibold">{t("sheet.yours")}</span>
+                    <span className="mt-2 block text-[13px] font-semibold">{sheetName}</span>
                     <button type="button" onClick={() => setUseSheet(false)} className="text-[11px] text-foreground/55 underline">
                       {t("sheet.uploadInstead")}
                     </button>

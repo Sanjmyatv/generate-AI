@@ -70,6 +70,7 @@ model User {
   payments    Payment[]
   passwordResets PasswordResetToken[]
   characterSheet CharacterSheet?
+  influencers Influencer[]
 }
 
 /// A one-time "forgot password" link. Only a hash of the token is stored, so a database leak
@@ -279,6 +280,31 @@ model CharacterSheet {
   data         Bytes
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+/// An invented person a user built by tapping options (Higgsfield AI Influencer), reused in videos and product photos.
+/// The row exists from the moment the paid request starts, so closing the page never loses it. Never served publicly;
+/// each use gets a short-lived Upload copy.
+model Influencer {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  /// The options that were tapped (see src/lib/influencer.ts).
+  look        Json
+  /// Higgsfield's request id.
+  taskId      String
+  error       String?
+  /// The picture; null while it is being made.
+  contentType String?
+  width       Int?
+  height      Int?
+  data        Bytes?
+  /// The latest Upload copy, reused while it is fresh.
+  uploadId    String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model GenerationVideo {

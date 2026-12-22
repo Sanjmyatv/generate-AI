@@ -11,7 +11,7 @@ import type { TaskState } from "@/lib/seedance";
 
 const DEFAULT_BASE_URL = "https://api.higgsfield.ai";
 /** HIGGSFIELD_BASE_URL points the client at a stand-in server when testing. */
-const baseUrl = () => process.env.HIGGSFIELD_BASE_URL?.trim().replace(/\/+$/, "") || DEFAULT_BASE_URL;
+export const higgsfieldBaseUrl = () => process.env.HIGGSFIELD_BASE_URL?.trim().replace(/\/+$/, "") || DEFAULT_BASE_URL;
 const MODEL_PATH = "higgsfield/genjutsu/motion-transfer/v1.0";
 /** The cheaper variant: uses the first 30 s of the source video and keeps its audio. */
 const LIGHT_MODEL_PATH = "higgsfield/genjutsu-light/motion-transfer/v1.0";
@@ -133,7 +133,7 @@ function authHeader() {
 async function request(path: string, init: RequestInit): Promise<unknown> {
   let res: Response;
   try {
-    res = await fetch(`${baseUrl()}/${path}`, {
+    res = await fetch(`${higgsfieldBaseUrl()}/${path}`, {
       ...init,
       headers: { "Content-Type": "application/json", ...authHeader() },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -218,6 +218,8 @@ export async function submitImageEdit(input: SubmitImageEditInput): Promise<stri
   return data.request_id;
 }
 
+/** Public list of AI Influencer options (no key needed). */
+export const HIGGSFIELD_OPTIONS_PATH = "models/higgsfield/ai-influencer/options";
 /** Published price of one AI Influencer sheet (USD, before any account discount). */
 export const AI_INFLUENCER_USD = 0.05;
 
