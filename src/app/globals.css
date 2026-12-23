@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * zyro design tokens. Dark (deep midnight blue, glass over a night sky) is the default; light is the visitor's choice
+ * zyro design tokens. Dark (deep midnight blue, glass on a plain page) is the default; light is the visitor's choice
  * (data-theme on <html>, see lib/theme.ts). A part that is dark in both modes, such as the New Year bar, carries its own
  * data-theme="dark". Text on pictures and on coloured buttons stays white and does not use these.
  */
@@ -13,8 +13,6 @@
   --brand-dark: #0c1a7a; /* gradient depth and pressed states */
   --glow: rgba(47, 91, 255, 0.55); /* glow shadow of buttons and highlighted cards */
   --bg: #04060f; /* page background */
-  --sky-top: #0b1438; /* the lights behind the page */
-  --sky-deep: #0c1a7a;
   --ink: #fff; /* thin films, borders and marks on the page: used at a few percent */
   --surface: rgba(255, 255, 255, 0.05); /* glass cards and panels */
   --border: rgba(255, 255, 255, 0.12); /* card, input and menu borders */
@@ -60,8 +58,6 @@
   --brand-light: #2f63e6;
   --glow: rgba(47, 91, 255, 0.3);
   --bg: #f6f8fd;
-  --sky-top: #e3eaff;
-  --sky-deep: #b9b4ff;
   --ink: #1c3a86;
   --surface: rgba(255, 255, 255, 0.75);
   --border: #dbe2f0;
@@ -177,13 +173,10 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(1200px 800px at 15% -10%, var(--sky-top) 0%, transparent 60%) no-repeat,
-    var(--background);
+  background: var(--background);
   -webkit-font-smoothing: antialiased;
   color: var(--foreground);
   font-family: var(--font-site), Arial, Helvetica, sans-serif;
-  /* The hero backdrop is as wide as the window; this keeps it from adding a sideways scrollbar. */
   overflow-x: clip;
 }
 
@@ -857,9 +850,6 @@ body {
 [data-theme="light"] .logo-dark {
   display: none;
 }
-[data-theme="light"] .sky {
-  opacity: 0.45;
-}
 [data-theme="light"] .float-orb::before {
   opacity: 0.4;
 }
@@ -933,29 +923,6 @@ body {
   }
 }
 
-/* Large soft blue lights behind the page that drift slowly (and move with scroll, see SiteMotion). */
-.sky-blob {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side, var(--c, var(--brand)) 25%, transparent 100%);
-}
-.sky-blob[data-drift] {
-  animation: drift 18s ease-in-out infinite;
-}
-.sky-blob[data-drift="reverse"] {
-  animation: drift 24s ease-in-out infinite reverse;
-}
-
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(50px, -40px) scale(1.1);
-  }
-}
 @keyframes float {
   0%,
   100% {
@@ -974,12 +941,6 @@ body {
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sky-blob[data-drift] {
-    animation: none;
-  }
-}
-
 /* Dialogs and dropdowns ease in. */
 @keyframes pop-in {
   from {
