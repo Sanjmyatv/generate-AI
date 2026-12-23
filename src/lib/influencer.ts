@@ -258,21 +258,54 @@ export function parseLook(value: unknown): Look | null {
   return look;
 }
 
+/**
+ * What "Mongolian" adds. Higgsfield only has "East Asian", which alone gives sharp-featured fashion models, and it picks
+ * whatever is left open itself. So the open choices get natural values and the face is described; what the user tapped
+ * always wins.
+ */
+function mongolianTraits(look: Look): { selection: Record<string, string[]>; words: string } {
+  const male = look.gender?.[0] === "male";
+  const senior = look.age?.[0] === "senior";
+  return {
+    selection: {
+      eye_color: ["eye_brown"],
+      eye_shape: ["es_almond"],
+      freak_head: [male ? "head_oval" : "head_round"],
+      skin_tone: ["st_light"],
+      hair: [male ? "hair_short" : "hair_long"],
+      hair_colour: [senior ? "hc_grey" : "hc_black"],
+      ...(male ? { facial_hair: ["fh_none"] } : {}),
+    },
+    words: [
+      "The face is clearly Khalkha Mongolian, like someone you would meet in Ulaanbaatar today, not Chinese, Korean or Japanese:",
+      "wide, high cheekbones with full soft cheeks,",
+      ...(look.freak_head ? [] : ["a broad face with a softly rounded jaw,"]),
+      "warm dark-brown almond eyes, open and gentle, with soft natural eyelids, not narrow, slanted or sharply upturned,",
+      "a straight medium-width nose, natural straight dark eyebrows",
+      ...(look.skin_tone ? ["and healthy skin."] : ["and healthy light wheat-coloured skin with a slight natural flush on the cheeks."]),
+      ...(look.hair ? [] : ["Thick straight hair in a simple everyday style."]),
+    ].join(" "),
+  };
+}
+
 /** The Higgsfield request for a look. `details` is the user's optional free text. */
 export function influencerRequest(look: Look, details = ""): { selection: Record<string, string[]>; brief: string } {
   const { ethnicity_origin_base, ...rest } = look;
   const origin = category("ethnicity_origin_base").options.find((x) => x.id === ethnicity_origin_base?.[0])!;
   const who = `${look.age?.[0] === "adult" ? "an adult in their twenties" : look.age?.[0] === "mature" ? "a person in their fifties" : "a person in their seventies"}`;
   const clean = plainLine(details).slice(0, MAX_DETAILS);
+  const mongolian = origin.id === "mongolian" ? mongolianTraits(look) : null;
   return {
     selection: {
+      ...mongolian?.selection,
       ...rest,
-      ethnicity_origin_base: [origin.id === "mongolian" ? "east_asian" : origin.id],
+      ethnicity_origin_base: [mongolian ? "east_asian" : origin.id],
       accessory: look.accessory ?? ["acc_none"],
     },
     brief: [
       `A ${origin.en} ${look.gender?.[0] === "male" ? "man" : "woman"}, ${who}: an invented person who does not resemble any celebrity.`,
-      "Realistic and believable: natural face with real skin texture and small asymmetries, no heavy make-up, relaxed friendly expression.",
+      ...(mongolian ? [mongolian.words] : []),
+      "Attractive in a warm, approachable way, like a popular lifestyle creator, not a high-fashion model: balanced harmonious features, real skin texture, light natural make-up at most, relaxed friendly expression.",
       ...(look.aesthetic?.[0] === "casual" ? ["Plain modern everyday clothes without logos."] : []),
       "Plain light-grey backdrop, soft even daylight. No text.",
       ...(clean ? [`Also: ${clean}.`] : []),

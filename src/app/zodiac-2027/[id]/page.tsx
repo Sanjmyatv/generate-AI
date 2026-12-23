@@ -61,7 +61,7 @@ export default async function ZodiacResultPage({ params }: { params: Promise<{ i
       <header className="mx-auto mb-8 max-w-[1100px]">
         <p className="text-[13px] font-semibold uppercase tracking-[0.28em] text-amber-200/90">Зурхайн төсөөлөл</p>
         <h1 className="mt-2 font-[family-name:var(--font-montserrat)] text-[clamp(36px,6vw,64px)] font-black leading-[0.95] tracking-[-0.04em]">
-          <span className="text-gold">{ZODIAC_YEAR}</span> <span className="text-white">Таны одны жил</span>
+          <span className="text-gold">{ZODIAC_YEAR}</span> <span className="text-foreground">Таны одны жил</span>
         </h1>
       </header>
       <ZodiacResult id={gen.id} initialStatus={gen.status} details={details} displayFont={montserrat.style.fontFamily} symbolFont={zodiacSymbols.style.fontFamily} signedIn={Boolean(actor.userId)} />

@@ -47,7 +47,7 @@ export function NewYearBar({ zodiacLink }: { zodiacLink: string | null }) {
   if (closed || admin) return null;
 
   return (
-    <div className="relative isolate overflow-hidden bg-[linear-gradient(90deg,#2a0711_0%,#5c0d1d_35%,#3a0a2c_70%,#1d0b38_100%)] text-[13px] text-amber-50">
+    <div data-theme="dark" className="relative isolate overflow-hidden bg-[linear-gradient(90deg,#2a0711_0%,#5c0d1d_35%,#3a0a2c_70%,#1d0b38_100%)] text-[13px] text-amber-50">
       {/* Snow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         {FLAKES.map((f, i) => (

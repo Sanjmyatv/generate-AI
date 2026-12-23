@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useT } from "@/components/I18nProvider";
+import { MagicIcon } from "@/components/MagicIcon";
+import { CreditIcon } from "@/components/CreditIcon";
 import { CharacterSheetGuide } from "@/components/CharacterSheetGuide";
 import { GenerationProgress } from "@/components/GenerationProgress";
 import { PhotoHint, PhotoQualityNotice } from "@/components/PhotoTips";
 import { LoginModal } from "@/components/LoginModal";
 import { SaveButton } from "@/components/SaveButton";
+import { getCarriedPhoto } from "@/lib/carried-photo";
 import { refreshCredits, setCredits, useLiveCredits } from "@/lib/credits-client";
 import { WatermarkToggle } from "@/components/WatermarkToggle";
 import { QPayModal } from "@/components/QPayModal";
@@ -143,8 +146,8 @@ function PhotoSlot({
       <div
         className={`relative flex aspect-square flex-col items-center justify-center gap-2.5 overflow-hidden rounded-[22px] border transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-0.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white ${
           url
-            ? "border-white/14 shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
-            : "border-brand-light/20 bg-[linear-gradient(160deg,rgba(47,91,255,0.2),rgba(12,26,122,0.32))] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_30px_rgba(4,8,30,0.45)] group-hover:border-brand-light/45 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_40px_rgba(47,91,255,0.3)]"
+            ? "border-ink/14 shadow-[0_12px_32px_var(--shade)]"
+            : "border-brand-light/20 bg-(image:--slot) shadow-[inset_0_1px_0_var(--shine),0_10px_30px_var(--shade)] group-hover:border-brand-light/45 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_40px_rgba(47,91,255,0.3)]"
         }`}
       >
         {badge && !url && (
@@ -167,7 +170,7 @@ function PhotoSlot({
           </>
         ) : (
           <>
-            <span className="grid size-12 place-items-center rounded-2xl bg-[linear-gradient(145deg,var(--brand-light),var(--brand)_55%,var(--brand-dark))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_0_22px_rgba(47,91,255,0.55)] transition-transform duration-300 group-hover:scale-110">
+            <span className="grid size-12 place-items-center rounded-2xl bg-[linear-gradient(145deg,var(--brand-light),var(--brand)_55%,var(--brand-dark))] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_0_22px_rgba(47,91,255,0.55)] transition-transform duration-300 group-hover:scale-110">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M21 12v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h6" />
                 <path d="m3 16 4.6-4.6a2 2 0 0 1 2.8 0L17 18" />
@@ -222,9 +225,10 @@ export function GenerateFlow({
   const locale = useLocale();
   const name = templateName(template, locale);
   const [step, setStep] = useState<Step>(resumeId ? "processing" : "upload");
-  // One entry per person in the template; null until the user picks that photo (a person may be left empty).
+  // One entry per person in the template; null until the user picks that photo (a person may be left empty). A photo
+  // chosen on the Create page is already in the first place.
   const [photos, setPhotos] = useState<(File | null)[]>(() =>
-    Array.from({ length: template.requiredPhotoCount }, () => null),
+    Array.from({ length: template.requiredPhotoCount }, (_, i) => (i === 0 ? getCarriedPhoto() : null)),
   );
   const [generationId, setGenerationId] = useState<string | null>(resumeId ?? null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
@@ -246,7 +250,7 @@ export function GenerateFlow({
   const [elapsed, setElapsed] = useState(0);
   // The saved character sheet, offered for the first person in Genjutsu videos (on by default when there is one).
   const [hasSheet, setHasSheet] = useState(Boolean(savedSheetAt || influencer));
-  const [useSheet, setUseSheet] = useState(true);
+  const [useSheet, setUseSheet] = useState(() => Boolean(influencer) || getCarriedPhoto() === null);
   const sheetActive = template.usesCharacterSheet && hasSheet && useSheet;
   const sheetImage = influencer ? `/api/influencer/${influencer.id}/image` : `/api/character-sheet/image?v=${encodeURIComponent(savedSheetAt ?? "")}`;
   const sheetName = influencer?.name ?? t("sheet.yours");
@@ -477,7 +481,7 @@ export function GenerateFlow({
     >
       {step !== "result" && (
         // Height-limited so tall (9:16) previews fit on a phone without scrolling forever.
-        <div className="lg:sticky lg:top-24">
+        <div className="lg:sticky lg:top-8">
           <div
             className="mx-auto overflow-hidden rounded-2xl"
             style={{ aspectRatio: aspectCss(template.aspectRatio), height: "min(60vh, 520px)", maxWidth: "100%" }}
@@ -496,7 +500,7 @@ export function GenerateFlow({
       <p className="mt-1 text-foreground/70">{templateDescription(template, locale)}</p>
       {/* Type, length, price and balance as tags. */}
       <ul className="mt-3 flex flex-wrap gap-2">
-        <li className={`${tagClass} border-white/12 bg-white/6 text-foreground/85`}>
+        <li className={`${tagClass} border-ink/12 bg-ink/6 text-foreground/85`}>
           {isVideo ? (
             <svg {...iconProps}><rect x="2" y="5" width="15" height="14" rx="2" /><path d="m17 10 5-3v10l-5-3z" /></svg>
           ) : (
@@ -505,13 +509,13 @@ export function GenerateFlow({
           {isVideo ? t("gen.video") : t("gen.image")}
         </li>
         {isVideo && seconds ? (
-          <li className={`${tagClass} border-white/12 bg-white/6 text-foreground/85`}>
+          <li className={`${tagClass} border-ink/12 bg-ink/6 text-foreground/85`}>
             <svg {...iconProps}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
             {t("gen.secondsShort", { n: seconds })}
           </li>
         ) : null}
-        <li className={`${tagClass} border-brand-light/40 bg-brand/20 text-white shadow-[0_0_16px_rgba(47,91,255,0.25)]`}>
-          <svg {...iconProps}><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z" /></svg>
+        <li className={`${tagClass} border-brand-light/40 bg-brand/20 text-foreground shadow-[0_0_16px_rgba(47,91,255,0.25)]`}>
+          <CreditIcon className="size-[17px]" />
           {t("gen.cost", { count: Math.ceil(cost), amount: formatCredits(cost) })}
         </li>
         {balance !== null && (
@@ -560,7 +564,7 @@ export function GenerateFlow({
                       aria-checked={on}
                       onClick={() => setSwap(mode)}
                       className={`flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition ${
-                        on ? "border-brand bg-brand/15" : "border-line bg-surface hover:bg-[rgba(255,255,255,0.07)]"
+                        on ? "border-brand bg-brand/15" : "border-line bg-surface hover:bg-ink/7"
                       }`}
                     >
                       <span className={`text-[15px] font-medium ${on ? "text-brand-light" : "text-foreground"}`}>
@@ -604,7 +608,7 @@ export function GenerateFlow({
                   aria-checked={useSheet}
                   aria-label={influencer ? influencer.name : t("sheet.use")}
                   onClick={() => setUseSheet((v) => !v)}
-                  className={`relative h-7 w-12 shrink-0 rounded-full transition ${useSheet ? "bg-brand" : "bg-white/15"}`}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition ${useSheet ? "bg-brand" : "bg-ink/15"}`}
                 >
                   <span className={`absolute top-1 size-5 rounded-full bg-white transition-all ${useSheet ? "left-6" : "left-1"}`} />
                 </button>
@@ -686,7 +690,7 @@ export function GenerateFlow({
                         aria-checked={on}
                         onClick={() => setOutfit(o)}
                         className={`rounded-full border px-4 py-2 text-[13px] font-medium transition ${
-                          on ? "border-brand bg-brand/20 text-white" : "border-line bg-surface text-foreground/80 hover:bg-white/7"
+                          on ? "border-brand bg-brand/20 text-foreground" : "border-line bg-surface text-foreground/80 hover:bg-ink/7"
                         }`}
                       >
                         {t(`sheet.outfit.${o}`)}
@@ -752,6 +756,7 @@ export function GenerateFlow({
             onClick={generate}
             className="w-full btn-primary disabled:opacity-40"
           >
+            <MagicIcon />
             {generateLabel}
           </button>
           <p className="text-center text-xs text-foreground/60">{t("gen.aiNote")}</p>

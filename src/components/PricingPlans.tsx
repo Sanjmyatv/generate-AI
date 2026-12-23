@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CreditIcon } from "@/components/CreditIcon";
 import { useLocale, useT } from "@/components/I18nProvider";
 import { QPayModal } from "@/components/QPayModal";
 import { Reveal } from "@/components/Reveal";
@@ -91,9 +92,9 @@ export function PricingPlans({ plans, referenceSeconds }: { plans: Plan[]; refer
               )}
               <h2 className="text-lg font-semibold">{packName(t, pkg, locale)}</h2>
               <p className="mt-3 text-4xl font-semibold tracking-tight">{formatCredits(pkg.priceMnt)}₮</p>
-              <p className="mt-3 text-[15px] text-foreground">{t("plans.credits", { amount: formatCredits(pkg.credits) })}</p>
+              <p className="mt-3 flex items-center gap-2 text-[15px] font-semibold text-foreground"><CreditIcon className="size-5" />{t("plans.credits", { amount: formatCredits(pkg.credits) })}</p>
 
-              <div className="mt-4 rounded-2xl border border-brand-light/20 bg-[linear-gradient(160deg,rgba(47,91,255,0.12),rgba(12,26,122,0.18))] px-4 py-3">
+              <div className="mt-4 rounded-2xl border border-brand-light/20 bg-(image:--slot-soft) px-4 py-3">
                 <p className="pb-1 text-xs font-medium text-brand-light">
                   {t("plan.choiceTitle", { amount: formatCredits(pkg.credits) })}
                 </p>
@@ -101,9 +102,9 @@ export function PricingPlans({ plans, referenceSeconds }: { plans: Plan[]; refer
                   <div key={i}>
                     {i > 0 && (
                       <div className="flex items-center gap-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-foreground/45" aria-hidden="true">
-                        <span className="h-px flex-1 bg-white/10" />
+                        <span className="h-px flex-1 bg-ink/10" />
                         {t("plan.or")}
-                        <span className="h-px flex-1 bg-white/10" />
+                        <span className="h-px flex-1 bg-ink/10" />
                       </div>
                     )}
                     <div className={`flex items-start gap-2.5 py-1.5 text-sm ${row.on ? "text-zinc-200" : "text-zinc-500 opacity-45"}`}>

@@ -31,7 +31,7 @@ export function LanguageSwitcher() {
       role="group"
       aria-label={t("lang.label")}
       aria-busy={pending}
-      className="flex items-center rounded-full border border-white/8 bg-black/30 p-[3px]"
+      className="flex items-center rounded-full border border-ink/8 bg-(--well) p-[3px]"
     >
       {OPTIONS.map((option) => {
         const on = option.locale === current;
@@ -44,7 +44,7 @@ export function LanguageSwitcher() {
             aria-pressed={on}
             onClick={() => choose(option.locale)}
             className={`flex min-h-8 min-w-9 items-center justify-center rounded-full px-[11px] py-1.5 text-[12px] font-semibold transition-all duration-200 ${
-              on ? "bg-white/16 text-white" : "text-foreground/55 hover:text-foreground"
+              on ? "bg-ink/16 text-foreground" : "text-foreground/55 hover:text-foreground"
             }`}
           >
             {option.label}

@@ -2,19 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CreditIcon } from "@/components/CreditIcon";
 import { useLocale, useT } from "@/components/I18nProvider";
 import { LazyVideo } from "@/components/LazyVideo";
 import { formatCredits } from "@/config/pricing";
 import { templateName } from "@/lib/i18n/content";
+import { shapeOf, VIDEO_EXT } from "@/lib/template-order";
 import type { Template } from "@/types";
-
-const VIDEO_EXT = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
-
-/** The template's own shape ("9:16", "16:9", …) as CSS; "auto" and anything unreadable fall back to 3:4. */
-export function shapeOf(ratio: string) {
-  const [w, h] = ratio.split(":").map(Number);
-  return w > 0 && h > 0 ? { css: `${w} / ${h}`, wide: w > h, w, h } : { css: "3 / 4", wide: false, w: 3, h: 4 };
-}
 
 /**
  * A template tile, kept minimal: the picture itself is the card (rounded, no frame), with the name and the kind,
@@ -48,7 +42,7 @@ export function TemplateCard({ template, className = "", query = "" }: { templat
     >
       <div
         style={{ aspectRatio: shape.css }}
-        className="relative w-full overflow-hidden rounded-[18px] bg-white/5 shadow-[0_14px_34px_rgba(0,0,0,0.35)]"
+        className="relative w-full overflow-hidden rounded-[18px] bg-ink/5 shadow-[0_14px_34px_rgba(0,0,0,0.35)]"
       >
         <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.04]">
           {src ? (
@@ -64,15 +58,22 @@ export function TemplateCard({ template, className = "", query = "" }: { templat
           )}
         </div>
         {template.trending && (
-          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2 py-[3px] text-[11px] font-semibold backdrop-blur">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2 py-[3px] text-[11px] font-semibold text-white backdrop-blur">
             {t("card.trending")}
           </span>
         )}
       </div>
       <div className="mt-2.5 min-w-0 px-0.5">
         <p className="truncate text-[14px] font-semibold leading-tight">{name}</p>
-        <p className="mt-1 truncate text-[12px] text-foreground/60">
-          {kind} · {detail} · <span className="font-semibold text-brand-light">{credits}</span>
+        <p className="mt-1.5 flex items-center justify-between gap-2 text-[12px] text-foreground/60">
+          <span className="min-w-0 truncate">
+            {kind} · {detail}
+          </span>
+          <span className="flex flex-none items-center gap-1.5 font-semibold text-foreground">
+            <CreditIcon className="size-4" />
+            <span aria-hidden="true">{formatCredits(template.creditCost)}</span>
+            <span className="sr-only">{credits}</span>
+          </span>
         </p>
       </div>
     </Link>

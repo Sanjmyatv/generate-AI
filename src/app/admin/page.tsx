@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { assetIdFromUrl } from "@/lib/media";
 import { deleteTemplateAction, setHeroTemplateAction, setTemplateActiveAction, setTrendingTemplateAction } from "@/app/actions/admin";
 import { marginFor, videoListCostUsd } from "@/lib/pricing";
+import { currentCostUsd } from "@/lib/repricing";
 import { getPricingConfig } from "@/lib/pricing-settings";
 import { referenceCredits } from "@/lib/packs";
 import { ENGINES, templateToFormValues } from "@/lib/template-admin";
@@ -120,9 +121,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         {templates.map((t) => {
           const engine = ENGINES.find((e) => e.value === templateToFormValues(t).engine);
           const configured = t.generationConfig !== null;
-          const costUsd = (t.generationConfig as { costUsd?: unknown } | null)?.costUsd;
+          const costUsd = currentCostUsd(t, cfg);
           const margin =
-            typeof costUsd === "number" ? marginFor({ costUsd, credits: Number(t.creditCost), cfg }) : null;
+            costUsd !== null ? marginFor({ costUsd, credits: Number(t.creditCost), cfg }) : null;
           return (
             <li key={t.id} className="flex gap-3 rounded-2xl border border-foreground/15 p-3">
               <div className="h-24 w-16 shrink-0 overflow-hidden rounded-lg">

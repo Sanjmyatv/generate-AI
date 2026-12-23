@@ -57,7 +57,7 @@ export function WatermarkToggle({ className = "" }: { className?: string }) {
         aria-checked={on}
         onClick={() => setOn(!on)}
         className={`relative h-6 w-10 flex-none rounded-full border transition-colors ${
-          on ? "border-brand-light/60 bg-[linear-gradient(145deg,var(--brand-light),var(--brand))]" : "border-white/15 bg-white/10"
+          on ? "border-brand-light/60 bg-[linear-gradient(145deg,var(--brand-light),var(--brand))]" : "border-ink/15 bg-ink/10"
         }`}
       >
         <span

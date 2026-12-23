@@ -1,77 +1,42 @@
-import { Discovery } from "@/components/home/Discovery";
-import { Hero } from "@/components/home/Hero";
-import type { HeroSlide } from "@/components/home/HeroCarousel";
-import { HowItWorks, PricingTeaser } from "@/components/home/HowItWorks";
-import { TrendingSpotlight } from "@/components/home/TrendingSpotlight";
-import { ZodiacBanner } from "@/components/home/ZodiacBanner";
-import { templateName } from "@/lib/i18n/content";
+import { FeatureCards } from "@/components/home/FeatureCards";
+import { HowItWorks } from "@/components/home/HowItWorks";
+import { TemplateLibrary } from "@/components/TemplateLibrary";
 import { getT } from "@/lib/i18n/server";
 import { getDiscoveryData } from "@/lib/queries";
-import { ZODIAC_PAGE } from "@/lib/zodiac";
+import { hotFirst } from "@/lib/template-order";
+import { ZODIAC_TEMPLATE_ID } from "@/lib/zodiac";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [{ templates, trending }, { t, locale }] = await Promise.all([getDiscoveryData(), getT()]);
-  const zodiacOn = process.env.ZODIAC_BANNER === "1";
+  const [{ templates, categories, trending }, { t }] = await Promise.all([getDiscoveryData(), getT()]);
+  const hot = hotFirst(templates, trending?.ids ?? []);
+  const withPreview = hot.filter((x) => x.previewUrl);
 
-  // The hero's big card: the template chosen in /admin ("Set as hero"). With none chosen (or it is hidden), the top
-  // trending video, else any video with a preview, else any template.
-  const withPreview = templates.filter((t) => t.previewUrl);
-  const trendingIds = trending?.ids ?? [];
-  const featured =
-    templates.find((t) => t.heroFeatured) ??
-    trendingIds.map((id) => withPreview.find((t) => t.id === id && t.type === "video")).find(Boolean) ??
-    withPreview.find((t) => t.type === "video") ??
-    withPreview[0];
-
-  // The Trending section: the templates added in /admin ("Add to Trending"), in the order they were added. With fewer
-  // than three, the most-used templates with a preview fill it up to three. With none at all, it is left out.
-  const chosen = templates
-    .filter((t) => t.trendingFeaturedAt)
-    .sort((a, b) => a.trendingFeaturedAt!.localeCompare(b.trendingFeaturedAt!));
-  const fill = trendingIds
-    .map((id) => withPreview.find((t) => t.id === id))
-    .filter((t): t is (typeof templates)[number] => Boolean(t) && !chosen.includes(t!));
-  const spotlight = [...chosen, ...fill.slice(0, Math.max(0, 3 - chosen.length))];
-
-  // The hero carousel: the 2027 Zodiac Vision (while it is promoted), the hero template, then Trending and other
-  // templates with a preview, videos first. At most eight, each once.
-  const order = [
-    ...(featured ? [featured] : []),
-    ...spotlight,
-    ...withPreview.filter((t) => t.type === "video"),
-    ...withPreview,
-  ];
-  const picked = [...new Map(order.map((t) => [t.id, t])).values()].slice(0, zodiacOn ? 7 : 8);
-  const slides: HeroSlide[] = [
-    ...(zodiacOn
-      ? [{ id: "zodiac", href: ZODIAC_PAGE, title: t("zodiac.banner.title"), subtitle: t("zodiac.banner.eyebrow"), media: null, poster: null, gold: true }]
-      : []),
-    ...picked.map((tpl) => ({
-      id: tpl.id,
-      href: `/templates/${tpl.id}`,
-      title: templateName(tpl, locale),
-      subtitle:
-        tpl.type === "video"
-          ? `${t("card.kindVideo")}${tpl.durationSeconds ? ` · ${t("card.seconds", { count: tpl.durationSeconds })}` : ""}`
-          : `${t("card.kindImage")} · ${t("card.photo", { count: tpl.requiredPhotoCount })}`,
-      media: tpl.previewUrl,
-      poster: tpl.posterUrl,
-    })),
-  ];
+  // The big card: the template chosen in /admin ("Set as hero"), else the most popular video with a preview.
+  const hero = templates.find((x) => x.heroFeatured && x.previewUrl) ?? withPreview.find((x) => x.type === "video") ?? withPreview[0];
+  // The photo card shows a one-photo image template; the character sheet and the zodiac have their own purpose.
+  const images = hot.filter((x) => x.type === "image" && !x.characterSheet && x.id !== ZODIAC_TEMPLATE_ID);
+  const imageShown = images.find((x) => x.previewUrl && x.id !== hero?.id) ?? images[0];
+  const image = imageShown && { template: imageShown, from: Math.min(...images.map((x) => x.creditCost)) };
 
   return (
-    <div className="w-full">
-      <Hero slides={slides} />
-      {/* Shown once the 2027 Zodiac Vision is tested live: set ZODIAC_BANNER=1 on the server. */}
-      {zodiacOn && <ZodiacBanner />}
-      {spotlight.length > 0 && <TrendingSpotlight templates={spotlight} label={trending?.label ?? t("disc.trendingChip")} />}
-      {/* Videos and images, each one sliding row; "Бүгдийг харах" opens /templates. */}
-      <Discovery templates={templates} />
-      <PricingTeaser />
-      {/* At the bottom; the hero's "how it works" button jumps here (#how). */}
+    <div className="pb-16 pt-3 lg:pt-6">
+      <FeatureCards
+        hero={hero}
+        image={image}
+        third={withPreview.find((x) => x.id !== hero?.id && x.id !== imageShown?.id)}
+        // Promoted once the 2027 Zodiac Vision is tested live: set ZODIAC_BANNER=1 on the server.
+        zodiac={process.env.ZODIAC_BANNER === "1"}
+      />
       <HowItWorks />
+      <div className="mt-9 lg:mt-12">
+        <TemplateLibrary
+          templates={hot}
+          categories={categories}
+          heading={<h2 className="text-[20px] font-semibold tracking-[-0.01em] lg:text-[22px]">{t("home.templates")}</h2>}
+        />
+      </div>
     </div>
   );
 }

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { auth } from "@/auth";
 import { signOutAction } from "@/app/actions/auth";
+import { CreditIcon } from "@/components/CreditIcon";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { LoginButtons } from "@/components/LoginButtons";
 import { Reveal } from "@/components/Reveal";
 import { formatCredits } from "@/config/pricing";
@@ -46,7 +49,7 @@ export default async function ProfilePage() {
           <div className="flex items-center justify-between p-4">
             <dt className="text-foreground/60">{t("profile.credits")}</dt>
             <dd className="flex items-center gap-3">
-              <span className="font-semibold">{formatCredits(Number(user.credits))}</span>
+              <span className="flex items-center gap-1.5 font-semibold"><CreditIcon className="size-5" />{formatCredits(Number(user.credits))}</span>
               <Link href="/profile/credits" className="btn-glass btn-compact">
                 {t("credits.history")}
               </Link>
@@ -73,6 +76,18 @@ export default async function ProfilePage() {
           <div className="flex justify-between gap-4 p-4">
             <dt className="text-foreground/60">{t("profile.signedInWith")}</dt>
             <dd>{methods.length > 0 ? methods.join(", ") : "—"}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-4 p-4">
+            <dt className="text-foreground/60">{t("theme.light")}</dt>
+            <dd>
+              <ThemeToggle />
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-4 p-4">
+            <dt className="text-foreground/60">{t("lang.label")}</dt>
+            <dd>
+              <LanguageSwitcher />
+            </dd>
           </div>
         </dl>
         <form action={signOutAction}>

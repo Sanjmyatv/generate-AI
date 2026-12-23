@@ -1,5 +1,6 @@
 "use client";
 
+import { CreditIcon } from "@/components/CreditIcon";
 import { useT } from "@/components/I18nProvider";
 import { formatCredits } from "@/config/pricing";
 
@@ -49,14 +50,15 @@ export function ResolutionSelector({
               className={`flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition ${
                 on
                   ? "border-brand bg-brand/15"
-                  : "border-line bg-surface hover:bg-[rgba(255,255,255,0.07)]"
+                  : "border-line bg-surface hover:bg-ink/7"
               }`}
             >
               <span className={`text-[15px] font-medium ${on ? "text-brand-light" : "text-foreground"}`}>
                 {option.label}
               </span>
               <span className="text-[11px] text-muted">{option.tagline}</span>
-              <span className="mt-2 text-[12px] text-foreground">
+              <span className="mt-2 flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
+                <CreditIcon className="size-4" />
                 {t("res.credits", { amount: formatCredits(option.credits) })}
               </span>
             </button>

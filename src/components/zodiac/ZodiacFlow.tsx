@@ -132,7 +132,7 @@ export function ZodiacFlow() {
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="relative grid aspect-[3/4] w-[120px] flex-none place-items-center overflow-hidden rounded-2xl border border-amber-200/25 bg-white/5 text-amber-100/80 hover:border-amber-200/60"
+                  className="relative grid aspect-[3/4] w-[120px] flex-none place-items-center overflow-hidden rounded-2xl border border-amber-200/25 bg-ink/5 text-amber-100/80 hover:border-amber-200/60"
                 >
                   {photoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -172,7 +172,7 @@ export function ZodiacFlow() {
                   min="1920-01-01"
                   max={today()}
                   onChange={(e) => setBirthdate(e.target.value)}
-                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-[16px] [color-scheme:dark]"
+                  className="rounded-xl border border-ink/15 bg-ink/5 px-4 py-3 text-[16px]"
                 />
                 {sign && birth && (
                   <div className="flex items-center gap-3 rounded-2xl border border-amber-200/30 bg-amber-200/10 px-4 py-2">
@@ -192,7 +192,7 @@ export function ZodiacFlow() {
                   value={name}
                   maxLength={30}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1 block w-full max-w-sm rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-[15px] text-foreground"
+                  className="mt-1 block w-full max-w-sm rounded-xl border border-ink/15 bg-ink/5 px-4 py-2.5 text-[15px] text-foreground"
                 />
               </label>
             </section>
@@ -211,7 +211,7 @@ export function ZodiacFlow() {
                       aria-pressed={on}
                       onClick={() => toggleGoal(g.id)}
                       className={`rounded-full border px-4 py-2 text-[14px] transition ${
-                        on ? "border-amber-200 bg-[linear-gradient(135deg,#f7d27a,#c9902a)] font-semibold text-black" : "border-white/15 bg-white/5 hover:border-amber-200/50"
+                        on ? "border-amber-200 bg-[linear-gradient(135deg,#f7d27a,#c9902a)] font-semibold text-black" : "border-ink/15 bg-ink/5 hover:border-amber-200/50"
                       }`}
                     >
                       {g.mn}
@@ -232,7 +232,7 @@ export function ZodiacFlow() {
                     aria-pressed={style === s.id}
                     onClick={() => setStyle(s.id)}
                     className={`rounded-2xl border px-3 py-3 text-left text-[13px] font-semibold transition ${
-                      style === s.id ? "border-amber-200 bg-amber-200/15 text-amber-100" : "border-white/12 bg-white/5 hover:border-amber-200/40"
+                      style === s.id ? "border-amber-200 bg-amber-200/15 text-amber-100" : "border-ink/12 bg-ink/5 hover:border-amber-200/40"
                     }`}
                   >
                     {s.label}
@@ -243,7 +243,7 @@ export function ZodiacFlow() {
           </div>
 
           {/* Summary + action */}
-          <aside className="zodiac-card h-fit space-y-4 lg:sticky lg:top-24">
+          <aside className="zodiac-card h-fit space-y-4 lg:sticky lg:top-8">
             <p className="font-[family-name:var(--font-montserrat)] text-[64px] font-black leading-none text-gold">{ZODIAC_YEAR}</p>
             <p className="text-[15px] text-foreground/75">
               Таны орд, зорилгод тохирсон хувийн зурхайн тайлбар, кино мэт хөрөг бүхий постер.
