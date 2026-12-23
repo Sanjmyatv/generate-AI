@@ -30,7 +30,7 @@ export function GenerationProgress({ elapsed, isVideo }: { elapsed: number; isVi
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
-          className="mt-3 h-3 w-full overflow-hidden rounded-full bg-white/10"
+          className="mt-3 h-3 w-full overflow-hidden rounded-full bg-ink/10"
         >
           <div className="progress-fill h-full rounded-full" style={{ width: `${percent}%` }} />
         </div>

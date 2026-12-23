@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { signOutAction } from "@/app/actions/auth";
 import { CreditIcon } from "@/components/CreditIcon";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { LoginButtons } from "@/components/LoginButtons";
 import { Reveal } from "@/components/Reveal";
 import { formatCredits } from "@/config/pricing";
@@ -75,6 +76,12 @@ export default async function ProfilePage() {
           <div className="flex justify-between gap-4 p-4">
             <dt className="text-foreground/60">{t("profile.signedInWith")}</dt>
             <dd>{methods.length > 0 ? methods.join(", ") : "—"}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-4 p-4">
+            <dt className="text-foreground/60">{t("theme.light")}</dt>
+            <dd>
+              <ThemeToggle />
+            </dd>
           </div>
           <div className="flex items-center justify-between gap-4 p-4">
             <dt className="text-foreground/60">{t("lang.label")}</dt>

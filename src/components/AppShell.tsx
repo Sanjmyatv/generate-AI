@@ -12,6 +12,7 @@ import { Logo } from "@/components/Logo";
 import { MagicIcon } from "@/components/MagicIcon";
 import { NavIcon, NavIconGradient, type NavIconName } from "@/components/NavIcon";
 import { QPayModal } from "@/components/QPayModal";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatCredits } from "@/config/pricing";
 import { setCarriedPhoto } from "@/lib/carried-photo";
 import { useCreditsOnFocus, useLiveCredits } from "@/lib/credits-client";
@@ -156,8 +157,11 @@ export function AppShell({ user, top, children }: { user: ShellUser | null; top?
               <span className="max-xl:hidden">{t("nav.logIn")}</span>
             </button>
           )}
-          <div className="flex justify-center max-xl:hidden">
-            <LanguageSwitcher />
+          <div className="flex items-center justify-center gap-2">
+            <ThemeToggle />
+            <span className="max-xl:hidden">
+              <LanguageSwitcher />
+            </span>
           </div>
         </div>
       </aside>

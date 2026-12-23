@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { getT } from "@/lib/i18n/server";
 import type { TKey } from "@/lib/i18n/translate";
 
@@ -11,7 +12,7 @@ const groups: { title: TKey; items: { label: TKey; href: string }[] }[] = [
     items: [
       { label: "footer.videos", href: "/templates?type=video" },
       { label: "footer.images", href: "/templates?type=image" },
-      { label: "footer.trending", href: "/#trending" },
+      { label: "footer.trending", href: "/#discover" },
     ],
   },
   {
@@ -37,7 +38,7 @@ const socials = [
 export async function Footer() {
   const { t } = await getT();
   return (
-    <footer className="relative border-t border-white/8 bg-[rgba(4,6,15,0.4)] backdrop-blur-[20px]">
+    <footer className="relative border-t border-ink/8 bg-(--footer) backdrop-blur-[20px]">
       <div className="mx-auto grid max-w-[1760px] grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-10 px-3 pb-10 pt-[clamp(40px,7vw,56px)] sm:px-4 md:px-6 lg:px-8">
         <div className="col-span-full flex flex-col gap-4 md:col-span-2">
           <Link href="/" className="self-start">
@@ -51,7 +52,7 @@ export async function Footer() {
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-white/10 bg-white/7 px-3.5 py-[9px] text-[13px] font-medium transition-all duration-300 hover:border-brand-light/50 hover:bg-brand/35"
+                className="rounded-full border border-ink/10 bg-ink/7 px-3.5 py-[9px] text-[13px] font-medium transition-all duration-300 hover:border-brand-light/50 hover:bg-brand/35"
               >
                 {s.label}
               </a>
@@ -63,7 +64,7 @@ export async function Footer() {
           <div key={group.title} className="flex flex-col gap-3 text-[14px]">
             <span className="font-semibold">{t(group.title)}</span>
             {group.items.map((item) => (
-              <Link key={item.label} href={item.href} className="text-foreground/60 transition-colors duration-200 hover:text-white">
+              <Link key={item.label} href={item.href} className="text-foreground/60 transition-colors duration-200 hover:text-foreground">
                 {t(item.label)}
               </Link>
             ))}
@@ -72,7 +73,10 @@ export async function Footer() {
       </div>
       <div className="mx-auto flex max-w-[1760px] flex-wrap items-center justify-between gap-3 px-3 py-5 text-[13px] text-foreground/45 sm:px-4 md:px-6 lg:px-8">
         <span>{t("footer.rights")}</span>
-        <LanguageSwitcher />
+        <span className="flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageSwitcher />
+        </span>
       </div>
     </footer>
   );

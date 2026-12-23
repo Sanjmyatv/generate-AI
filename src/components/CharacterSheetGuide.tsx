@@ -77,7 +77,7 @@ export function CharacterSheetGuide({ onClose }: { onClose: () => void }) {
 
         <ol className="mt-6 grid gap-3 sm:grid-cols-3">
           {reasons.map((r, i) => (
-            <li key={r.title} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <li key={r.title} className="rounded-2xl border border-ink/10 bg-ink/5 p-4">
               <span className="grid size-7 place-items-center rounded-full bg-brand text-[13px] font-bold text-white">{i + 1}</span>
               <p className="mt-2 text-sm font-semibold">{r.title}</p>
               <p className="mt-1 text-[13px] leading-relaxed text-foreground/65">{r.text}</p>
@@ -91,7 +91,7 @@ export function CharacterSheetGuide({ onClose }: { onClose: () => void }) {
           <figcaption className="mt-1.5 text-center text-xs text-foreground/60">{t("guide.expressionsCaption")}</figcaption>
         </figure>
 
-        <div className="sticky bottom-0 -mx-5 mt-6 bg-gradient-to-t from-[rgba(8,12,40,0.95)] via-[rgba(8,12,40,0.85)] to-transparent px-5 pb-1 pt-4 sm:-mx-8 sm:px-8">
+        <div className="sticky bottom-0 -mx-5 mt-6 bg-gradient-to-t from-(--panel) via-(--panel) to-transparent px-5 pb-1 pt-4 sm:-mx-8 sm:px-8">
           <Link href={`/templates/${CHARACTER_SHEET_TEMPLATE_ID}`} onClick={onClose} className="btn-primary btn-glow w-full">
             {t("guide.cta")}
           </Link>

@@ -146,8 +146,8 @@ function PhotoSlot({
       <div
         className={`relative flex aspect-square flex-col items-center justify-center gap-2.5 overflow-hidden rounded-[22px] border transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-0.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white ${
           url
-            ? "border-white/14 shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
-            : "border-brand-light/20 bg-[linear-gradient(160deg,rgba(47,91,255,0.2),rgba(12,26,122,0.32))] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_30px_rgba(4,8,30,0.45)] group-hover:border-brand-light/45 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_40px_rgba(47,91,255,0.3)]"
+            ? "border-ink/14 shadow-[0_12px_32px_var(--shade)]"
+            : "border-brand-light/20 bg-(image:--slot) shadow-[inset_0_1px_0_var(--shine),0_10px_30px_var(--shade)] group-hover:border-brand-light/45 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_14px_40px_rgba(47,91,255,0.3)]"
         }`}
       >
         {badge && !url && (
@@ -170,7 +170,7 @@ function PhotoSlot({
           </>
         ) : (
           <>
-            <span className="grid size-12 place-items-center rounded-2xl bg-[linear-gradient(145deg,var(--brand-light),var(--brand)_55%,var(--brand-dark))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_0_22px_rgba(47,91,255,0.55)] transition-transform duration-300 group-hover:scale-110">
+            <span className="grid size-12 place-items-center rounded-2xl bg-[linear-gradient(145deg,var(--brand-light),var(--brand)_55%,var(--brand-dark))] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_0_22px_rgba(47,91,255,0.55)] transition-transform duration-300 group-hover:scale-110">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M21 12v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h6" />
                 <path d="m3 16 4.6-4.6a2 2 0 0 1 2.8 0L17 18" />
@@ -500,7 +500,7 @@ export function GenerateFlow({
       <p className="mt-1 text-foreground/70">{templateDescription(template, locale)}</p>
       {/* Type, length, price and balance as tags. */}
       <ul className="mt-3 flex flex-wrap gap-2">
-        <li className={`${tagClass} border-white/12 bg-white/6 text-foreground/85`}>
+        <li className={`${tagClass} border-ink/12 bg-ink/6 text-foreground/85`}>
           {isVideo ? (
             <svg {...iconProps}><rect x="2" y="5" width="15" height="14" rx="2" /><path d="m17 10 5-3v10l-5-3z" /></svg>
           ) : (
@@ -509,12 +509,12 @@ export function GenerateFlow({
           {isVideo ? t("gen.video") : t("gen.image")}
         </li>
         {isVideo && seconds ? (
-          <li className={`${tagClass} border-white/12 bg-white/6 text-foreground/85`}>
+          <li className={`${tagClass} border-ink/12 bg-ink/6 text-foreground/85`}>
             <svg {...iconProps}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
             {t("gen.secondsShort", { n: seconds })}
           </li>
         ) : null}
-        <li className={`${tagClass} border-brand-light/40 bg-brand/20 text-white shadow-[0_0_16px_rgba(47,91,255,0.25)]`}>
+        <li className={`${tagClass} border-brand-light/40 bg-brand/20 text-foreground shadow-[0_0_16px_rgba(47,91,255,0.25)]`}>
           <CreditIcon className="size-[17px]" />
           {t("gen.cost", { count: Math.ceil(cost), amount: formatCredits(cost) })}
         </li>
@@ -564,7 +564,7 @@ export function GenerateFlow({
                       aria-checked={on}
                       onClick={() => setSwap(mode)}
                       className={`flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition ${
-                        on ? "border-brand bg-brand/15" : "border-line bg-surface hover:bg-[rgba(255,255,255,0.07)]"
+                        on ? "border-brand bg-brand/15" : "border-line bg-surface hover:bg-ink/7"
                       }`}
                     >
                       <span className={`text-[15px] font-medium ${on ? "text-brand-light" : "text-foreground"}`}>
@@ -608,7 +608,7 @@ export function GenerateFlow({
                   aria-checked={useSheet}
                   aria-label={influencer ? influencer.name : t("sheet.use")}
                   onClick={() => setUseSheet((v) => !v)}
-                  className={`relative h-7 w-12 shrink-0 rounded-full transition ${useSheet ? "bg-brand" : "bg-white/15"}`}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition ${useSheet ? "bg-brand" : "bg-ink/15"}`}
                 >
                   <span className={`absolute top-1 size-5 rounded-full bg-white transition-all ${useSheet ? "left-6" : "left-1"}`} />
                 </button>
@@ -690,7 +690,7 @@ export function GenerateFlow({
                         aria-checked={on}
                         onClick={() => setOutfit(o)}
                         className={`rounded-full border px-4 py-2 text-[13px] font-medium transition ${
-                          on ? "border-brand bg-brand/20 text-white" : "border-line bg-surface text-foreground/80 hover:bg-white/7"
+                          on ? "border-brand bg-brand/20 text-foreground" : "border-line bg-surface text-foreground/80 hover:bg-ink/7"
                         }`}
                       >
                         {t(`sheet.outfit.${o}`)}

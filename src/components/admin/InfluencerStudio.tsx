@@ -100,7 +100,7 @@ function Choices({ id, look, pictures, onTap }: { id: LookCategoryId; look: Look
               onClick={() => onTap(o.id)}
               className={`flex min-h-11 items-center gap-2 rounded-full border-2 px-3.5 text-[13px] font-medium transition ${ring}`}
             >
-              {o.color && <span className="size-5 rounded-full border border-white/30" style={{ background: o.color }} />}
+              {o.color && <span className="size-5 rounded-full border border-ink/30" style={{ background: o.color }} />}
               {w(o.mn, o.en)}
             </button>
           );

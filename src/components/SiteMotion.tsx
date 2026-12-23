@@ -79,7 +79,10 @@ function Motion() {
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "lighter";
+      // White dots that add light on the dark sky; quiet blue ones on the light page.
+      const light = document.documentElement.dataset.theme === "light";
+      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
+      ctx.globalAlpha = light ? 0.4 : 1;
       const sy = window.scrollY;
       for (const d of dots) {
         if (!reduce) {
@@ -111,7 +114,7 @@ function Motion() {
           ctx.arc(x, y, r * 5, 0, 6.283);
           ctx.fill();
         }
-        ctx.fillStyle = `rgba(${d.z > 0.7 ? "255,255,255" : LIGHT},${a})`;
+        ctx.fillStyle = `rgba(${light ? BRAND : d.z > 0.7 ? "255,255,255" : LIGHT},${a})`;
         ctx.beginPath();
         ctx.arc(x, y, r, 0, 6.283);
         ctx.fill();

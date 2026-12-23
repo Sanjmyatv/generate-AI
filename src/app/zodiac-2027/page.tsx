@@ -49,7 +49,7 @@ export default async function ZodiacPage() {
         <p className="text-[13px] font-semibold uppercase tracking-[0.28em] text-amber-200/90">Зурхайн төсөөлөл</p>
         <h1 className="mt-3 font-[family-name:var(--font-montserrat)] text-[clamp(48px,9vw,112px)] font-black leading-[0.92] tracking-[-0.04em]">
           <span className="text-gold">{ZODIAC_YEAR}</span>
-          <span className="block text-[0.42em] tracking-[-0.02em] text-white">Таны одны жил</span>
+          <span className="block text-[0.42em] tracking-[-0.02em] text-foreground">Таны одны жил</span>
         </h1>
         <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-foreground/75">
           Сэлфи, төрсөн өдөр, зорилгоо оруулаад өөрийн ордод тохирсон хувийн тайлбар, кино мэт постероо аваарай. Эхнийх нь үнэгүй.
@@ -64,14 +64,14 @@ export default async function ZodiacPage() {
               <li key={p.id} className="flex-none">
                 <Link
                   href={`${ZODIAC_PAGE}/${p.id}`}
-                  className="flex w-[180px] flex-col gap-2 rounded-2xl border border-amber-200/25 bg-white/5 p-2 hover:border-amber-200/60"
+                  className="flex w-[180px] flex-col gap-2 rounded-2xl border border-amber-200/25 bg-ink/5 p-2 hover:border-amber-200/60"
                 >
                   <span className="relative block aspect-[9/16] overflow-hidden rounded-xl bg-amber-200/10">
                     {p.done && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={`/api/generations/${p.id}/video`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
                     )}
-                    <span className="zodiac-glyph absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[13px] text-amber-200">
+                    <span data-theme="dark" className="zodiac-glyph absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[13px] text-amber-200">
                       {p.sign.symbol}
                       {"︎"}
                     </span>

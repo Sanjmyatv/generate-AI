@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
+import { cookies } from "next/headers";
 import { Geist_Mono, Google_Sans } from "next/font/google";
 import { auth, emailLoginEnabled, enabledProviders } from "@/auth";
 import { AppShell } from "@/components/AppShell";
@@ -13,6 +14,7 @@ import { VisitTracker } from "@/components/VisitTracker";
 import { MESSAGES } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { TERMS_VERSION } from "@/lib/terms";
+import { THEME_COLOR, THEME_COOKIE, themeOf } from "@/lib/theme";
 import { getUserById } from "@/lib/users";
 import "./globals.css";
 
@@ -28,6 +30,8 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+const savedTheme = async () => themeOf((await cookies()).get(THEME_COOKIE)?.value);
 
 /** The New Year bar shows from 1 December to 20 January, Mongolian time. */
 function holidaySeason(now = new Date()) {
@@ -52,13 +56,15 @@ function siteUrl() {
  * Phones get the page at its natural size and cannot zoom out below it (it behaves like an app); zooming in is still
  * allowed, for people who need larger text.
  */
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  minimumScale: 1,
-  viewportFit: "cover",
-  themeColor: "#05060f",
-};
+export async function generateViewport(): Promise<Viewport> {
+  return {
+    width: "device-width",
+    initialScale: 1,
+    minimumScale: 1,
+    viewportFit: "cover",
+    themeColor: THEME_COLOR[await savedTheme()],
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getT();
@@ -75,22 +81,23 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [session, { locale }] = await Promise.all([auth(), getT()]);
+  const [session, { locale }, theme] = await Promise.all([auth(), getT(), savedTheme()]);
   const user = session?.user?.id ? await getUserById(session.user.id) : null;
 
   return (
     <html
       lang={locale}
+      data-theme={theme}
       className={`${siteFont.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="relative min-h-full">
         {/* Soft blue lights behind the page that drift and move with scroll (data-speed, see SiteMotion). */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div aria-hidden="true" className="sky pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div data-speed="-0.15" className="absolute left-[-320px] top-[-360px] size-[1000px] opacity-[0.34] max-md:size-[640px]">
             <div className="sky-blob" data-drift="" />
           </div>
           <div data-speed="-0.3" className="absolute right-[-300px] top-[40px] size-[900px] opacity-60 max-md:size-[560px]">
-            <div className="sky-blob" data-drift="reverse" style={{ "--c": "var(--brand-dark)" } as CSSProperties} />
+            <div className="sky-blob" data-drift="reverse" style={{ "--c": "var(--sky-deep)" } as CSSProperties} />
           </div>
           <div data-speed="-0.2" className="absolute left-[calc(25%-120px)] top-[1380px] size-[840px] opacity-20">
             <div className="sky-blob" />

@@ -48,7 +48,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (on: boolean) 
         aria-checked={on}
         onClick={() => onChange(!on)}
         className={`relative h-6 w-10 flex-none rounded-full border transition-colors ${
-          on ? "border-amber-200/60 bg-[linear-gradient(135deg,#f7d27a,#b8801f)]" : "border-white/15 bg-white/10"
+          on ? "border-amber-200/60 bg-[linear-gradient(135deg,#f7d27a,#b8801f)]" : "border-ink/15 bg-ink/10"
         }`}
       >
         <span className={`absolute top-1/2 size-[18px] -translate-y-1/2 rounded-full bg-white shadow transition-[left] ${on ? "left-[19px]" : "left-[2px]"}`} />
@@ -231,7 +231,7 @@ export function ZodiacResult({
                   Хуваалцах
                 </button>
               </div>
-              {note && <p className="rounded-xl bg-white/8 p-3 text-[13px] text-foreground/80">{note}</p>}
+              {note && <p className="rounded-xl bg-ink/8 p-3 text-[13px] text-foreground/80">{note}</p>}
               <button
                 type="button"
                 aria-expanded={showOptions}
@@ -241,7 +241,7 @@ export function ZodiacResult({
                 Хуваалцах зураг бэлдэх
               </button>
               {showOptions && (
-                <div className="zodiac-card divide-y divide-white/8 py-2">
+                <div className="zodiac-card divide-y divide-ink/8 py-2">
                   <p className="pb-2 text-[12px] text-foreground/65">Таны төрсөн огноо анхдагч тохиргоогоор бусдад харагдахгүй.</p>
                   {POSTER_TOGGLES.filter((o) => o.key !== "showName" || details.name.trim()).map((o) => (
                     <Switch key={o.key} label={o.label} on={options[o.key]} onChange={(on) => setOptions((p) => ({ ...p, [o.key]: on }))} />

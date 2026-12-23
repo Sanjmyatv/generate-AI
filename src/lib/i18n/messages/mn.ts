@@ -25,6 +25,8 @@ export const mn: Messages = {
   "create.replace": "Солих",
   "create.wrongType": "JPG, PNG эсвэл WebP зураг сонгоно уу.",
   "create.template": "Загвараа сонго",
+  "theme.light": "Цайвар горим",
+  "theme.switch": "Цайвар / харанхуй горим",
   "nav.homeLabel": "zyro.ai нүүр хуудас",
   "nav.mainLabel": "Үндсэн цэс",
   "nav.mobileLabel": "Гар утасны цэс",

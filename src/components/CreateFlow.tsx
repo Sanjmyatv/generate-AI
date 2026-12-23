@@ -11,7 +11,7 @@ import type { Category, Template } from "@/types";
 function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <h2 className="flex items-center gap-2.5 text-[18px] font-semibold">
-      <span className="grid size-[26px] flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#2563ff,#7a3ff2)] text-[13px]">{n}</span>
+      <span className="grid size-[26px] flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#2563ff,#7a3ff2)] text-[13px] text-white">{n}</span>
       {children}
     </h2>
   );

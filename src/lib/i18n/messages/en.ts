@@ -27,6 +27,8 @@ export const en = {
   "create.replace": "Replace",
   "create.wrongType": "Please choose a JPG, PNG or WebP picture.",
   "create.template": "Pick a template",
+  "theme.light": "Light mode",
+  "theme.switch": "Light / dark mode",
   "nav.homeLabel": "zyro.ai home",
   "nav.mainLabel": "Main",
   "nav.mobileLabel": "Mobile",

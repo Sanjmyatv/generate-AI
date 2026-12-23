@@ -1,28 +1,132 @@
 @import "tailwindcss";
 
 /*
- * zyro design tokens: deep midnight blue, liquid glass and one blue accent ramp (light → brand → deep). Gradients are
- * used on primary buttons, the hero's highlighted words and the 3D icons; everything else is glass over the dark sky.
- * The site is dark only.
+ * zyro design tokens. Dark (deep midnight blue, glass over a night sky) is the default; light is the visitor's choice
+ * (data-theme on <html>, see lib/theme.ts). A part that is dark in both modes, such as the New Year bar, carries its own
+ * data-theme="dark". Text on pictures and on coloured buttons stays white and does not use these.
  */
-:root {
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
   --brand: #2f5bff; /* primary buttons, active states, focus, glows */
   --brand-light: #7aa2ff; /* hover, highlights, small accents */
   --brand-dark: #0c1a7a; /* gradient depth and pressed states */
   --glow: rgba(47, 91, 255, 0.55); /* glow shadow of buttons and highlighted cards */
   --bg: #04060f; /* page background */
+  --sky-top: #0b1438; /* the lights behind the page */
+  --sky-deep: #0c1a7a;
+  --ink: #fff; /* thin films, borders and marks on the page: used at a few percent */
   --surface: rgba(255, 255, 255, 0.05); /* glass cards and panels */
   --border: rgba(255, 255, 255, 0.12); /* card, input and menu borders */
   --text: #f2f5ff;
   --text-muted: rgba(242, 245, 255, 0.66);
+  --text-dim: rgba(242, 245, 255, 0.55); /* tabs and menu items that are not chosen */
+  --text-strong: #fff; /* the chosen one */
+  --text-hover: #cfdfff;
   --danger: #e5484d; /* delete buttons and error states */
-  --blur: 28px; /* glass blur */
-
-  --side-w: 0px; /* the left menu (computers) */
-  --dock-h: calc(64px + env(safe-area-inset-bottom)); /* the tab bar (phones and tablets) */
+  --card: #0d1430;
+  --secondary: #0a0f22; /* dialogs */
+  --panel: rgba(10, 14, 34, 0.94); /* dialogs and bars over the page */
+  --glass-panel: rgba(10, 14, 34, 0.78);
+  --menu: rgba(8, 11, 21, 0.72);
+  --bar: rgba(6, 9, 19, 0.87); /* top bar, tab bar, sticky filters */
+  --bar-line: rgba(255, 255, 255, 0.085);
+  --footer: rgba(4, 6, 15, 0.4);
+  --glass-btn: rgba(255, 255, 255, 0.07);
+  --glass-btn-hover: rgba(255, 255, 255, 0.13);
+  --chip: rgba(6, 10, 26, 0.5);
+  --well: rgba(0, 0, 0, 0.3); /* the groove a switch sits in */
+  --knob: linear-gradient(#242a39, #191e2a);
+  --knob-line: #343c50;
+  --slot: linear-gradient(160deg, rgba(47, 91, 255, 0.2), rgba(12, 26, 122, 0.32)); /* empty photo places */
+  --slot-soft: linear-gradient(160deg, rgba(47, 91, 255, 0.12), rgba(12, 26, 122, 0.18));
+  --shine: rgba(255, 255, 255, 0.16); /* the light top edge of glass */
+  --shade: rgba(0, 0, 0, 0.5);
+  --icon-1: #5cb0ff;
+  --icon-2: #7a78ff;
+  --icon-3: #c07bff;
+  --icon-glow: rgba(120, 120, 255, 0.85);
+  --gold-text: linear-gradient(180deg, #fff6d6 0%, #f7d27a 45%, #e2a93b 75%, #b8801f 100%);
+  --zodiac-card: rgba(18, 10, 40, 0.55);
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c6;
+  --color-amber-200: #fee685;
 
   --background: var(--bg);
   --foreground: var(--text);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --brand-light: #2f63e6;
+  --glow: rgba(47, 91, 255, 0.3);
+  --bg: #f6f8fd;
+  --sky-top: #e3eaff;
+  --sky-deep: #b9b4ff;
+  --ink: #1c3a86;
+  --surface: rgba(255, 255, 255, 0.75);
+  --border: #dbe2f0;
+  --text: #10162a;
+  --text-muted: #566079;
+  --text-dim: #59637c;
+  --text-strong: #10162a;
+  --text-hover: #2457e6;
+  --danger: #d9363c;
+  --card: #fff;
+  --secondary: #fff;
+  --panel: rgba(255, 255, 255, 0.96);
+  --glass-panel: rgba(255, 255, 255, 0.97);
+  --menu: rgba(255, 255, 255, 0.8);
+  --bar: rgba(255, 255, 255, 0.9);
+  --bar-line: #dfe5f2;
+  --footer: rgba(255, 255, 255, 0.6);
+  --glass-btn: rgba(255, 255, 255, 0.9);
+  --glass-btn-hover: #f0f5ff;
+  --chip: rgba(255, 255, 255, 0.82);
+  --well: rgba(28, 58, 134, 0.07);
+  --knob: #fff;
+  --knob-line: #cfd8ea;
+  --slot: linear-gradient(160deg, #eaf0ff, #dfe6ff);
+  --slot-soft: linear-gradient(160deg, #f0f4ff, #e9edff);
+  --shine: #fff;
+  --shade: rgba(40, 60, 120, 0.22);
+  --icon-1: #1d7cf2;
+  --icon-2: #5550f5;
+  --icon-3: #9a3df0;
+  --icon-glow: rgba(110, 95, 255, 0.35);
+  --gold-text: linear-gradient(180deg, #c98d1d 0%, #a86f0c 55%, #7c4f04 100%);
+  --zodiac-card: rgba(255, 255, 255, 0.85);
+
+  /* Status and zodiac colours are pale, for a dark page; here they are the deep versions of the same colours. */
+  --color-amber-50: #4d3500;
+  --color-amber-100: #654500;
+  --color-amber-200: #7d5600;
+  --color-amber-300: #c08400;
+  --color-red-200: #b3202a;
+  --color-red-300: #b3202a;
+  --color-red-400: #c4252d;
+  --color-red-500: #c4252d;
+  --color-emerald-100: #075b3c;
+  --color-emerald-200: #075b3c;
+  --color-emerald-300: #08704a;
+  --color-emerald-400: #0a8558;
+  --color-orange-300: #a9480a;
+  --color-zinc-200: #232c44;
+  --color-zinc-300: #3a4560;
+  --color-zinc-400: #566079;
+  --color-zinc-500: #667089;
+  --color-zinc-800: #e6ecf8;
+  --color-neutral-300: #3a4560;
+}
+
+:root {
+  --blur: 28px; /* glass blur */
+  --side-w: 0px; /* the left menu (computers) */
+  --dock-h: calc(64px + env(safe-area-inset-bottom)); /* the tab bar (phones and tablets) */
+}
+@layer base {
+  [data-theme] {
+    color: var(--foreground);
+  }
 }
 @media (min-width: 1024px) {
   :root {
@@ -48,8 +152,9 @@
   --color-brand-light: var(--brand-light);
   --color-brand-dark: var(--brand-dark);
   --color-danger: var(--danger);
-  --color-secondary: #0a0f22;
-  --color-card: #0d1430;
+  --color-ink: var(--ink);
+  --color-secondary: var(--secondary);
+  --color-card: var(--card);
   --color-purple: var(--brand);
   --color-purple-soft: var(--brand-light);
   --color-purple-label: var(--brand-light);
@@ -65,7 +170,6 @@
 }
 
 html {
-  color-scheme: dark;
   scroll-behavior: smooth;
   /* iOS Safari sizes the page by its widest content: never let anything make it wider than the screen. */
   overflow-x: clip;
@@ -74,7 +178,7 @@ html {
 
 body {
   background:
-    radial-gradient(1200px 800px at 15% -10%, #0b1438 0%, transparent 60%) no-repeat,
+    radial-gradient(1200px 800px at 15% -10%, var(--sky-top) 0%, transparent 60%) no-repeat,
     var(--background);
   -webkit-font-smoothing: antialiased;
   color: var(--foreground);
@@ -116,7 +220,7 @@ body {
     font-size: 16px;
     font-weight: 600;
     line-height: 1.2;
-    color: #fff;
+    color: #fff; /* white on colour; .btn-glass follows the page */
     text-align: center;
     cursor: pointer;
     transition:
@@ -129,7 +233,7 @@ body {
   .btn-primary:focus-visible,
   .btn-glass:focus-visible,
   .btn-danger:focus-visible {
-    outline: 3px solid #fff;
+    outline: 3px solid var(--text-strong);
     outline-offset: 3px;
   }
   .btn-primary:disabled,
@@ -177,18 +281,19 @@ body {
 
   /* Secondary: clear glass pill, same size and radius. */
   .btn-glass {
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    background: var(--glass-btn);
+    color: var(--text-strong);
     font-weight: 600;
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 var(--shine);
   }
   .btn-glass:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.13);
+    background: var(--glass-btn-hover);
     border-color: rgba(141, 180, 255, 0.6);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 1px 0 var(--shine),
       0 0 22px -2px rgba(141, 180, 255, 0.4);
   }
   .btn-glass:active:not(:disabled) {
@@ -241,25 +346,25 @@ body {
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: #fff;
+    color: var(--text-strong);
   }
 }
 
 /*
- * Glass: translucent dark fill, a blur of what is behind, a 1px border and a soft shadow. Browsers without backdrop-filter get an almost opaque fill instead.
+ * Glass: translucent fill, a blur of what is behind, a 1px border and a soft shadow. Browsers without backdrop-filter get an almost opaque fill instead.
  */
 .glass-panel {
-  background: rgba(10, 14, 34, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--glass-panel);
+  border: 1px solid var(--border);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   backdrop-filter: blur(28px) saturate(180%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 24px 60px rgba(0, 0, 0, 0.5);
+    inset 0 1px 0 var(--shine),
+    0 24px 60px var(--shade);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-panel {
-    background: rgba(10, 14, 34, 0.96);
+    background: var(--secondary);
   }
 }
 
@@ -283,18 +388,18 @@ body {
  * The app frame (AppShell): the left menu on computers, the top bar and the tab bar on phones and tablets.
  */
 .side-menu {
-  background: rgba(8, 11, 21, 0.72);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--menu);
+  border-right: 1px solid var(--bar-line);
   scrollbar-width: none;
 }
 .phone-bar,
 .dock {
-  background: rgba(6, 9, 19, 0.86);
+  background: var(--bar);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
 .dock {
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 1px solid var(--bar-line);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .nav-icon {
@@ -305,7 +410,7 @@ body {
 .nav-icon-glow,
 [aria-current="page"] > .nav-icon {
   stroke: url(#icon-gradient);
-  filter: drop-shadow(0 0 7px rgba(120, 120, 255, 0.85));
+  filter: drop-shadow(0 0 7px var(--icon-glow));
 }
 .side-item {
   display: flex;
@@ -315,7 +420,7 @@ body {
   width: 100%;
   padding: 0 15px;
   border-radius: 999px;
-  color: rgba(242, 245, 255, 0.66);
+  color: var(--text-muted);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
@@ -324,13 +429,13 @@ body {
     background-color 0.2s;
 }
 .side-item[aria-current="page"] {
-  color: #fff;
+  color: var(--text-strong);
   background: linear-gradient(90deg, rgba(72, 110, 255, 0.26), rgba(138, 61, 242, 0.12));
   box-shadow: inset 0 0 0 1px rgba(141, 180, 255, 0.2);
 }
 @media (hover: hover) {
   .side-item:not([aria-current="page"]):hover {
-    color: #dce8ff;
+    color: var(--text-hover);
     background: rgba(141, 180, 255, 0.08);
   }
   .side-item:hover .nav-icon {
@@ -348,7 +453,7 @@ body {
   justify-items: center;
   align-content: center;
   gap: 4px;
-  color: rgba(242, 245, 255, 0.62);
+  color: var(--text-muted);
   font-size: 11px;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
@@ -361,9 +466,10 @@ body {
 }
 .dock-item[aria-current="page"],
 .dock-item:has(.dock-make) {
-  color: #fff;
+  color: var(--text-strong);
 }
 .dock-make {
+  color: #fff;
   display: grid;
   place-items: center;
   width: 50px;
@@ -399,8 +505,8 @@ body {
   transition: background-color 0.25s;
 }
 .library-bar[data-stuck="true"] {
-  background: rgba(6, 9, 19, 0.88);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: var(--bar);
+  border-bottom-color: var(--bar-line);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
@@ -426,7 +532,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  color: rgba(242, 245, 255, 0.55);
+  color: var(--text-dim);
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.2s;
@@ -443,7 +549,7 @@ body {
 }
 .slide-tabs button[aria-pressed="true"],
 .slide-sort button[aria-pressed="true"] {
-  color: #fff;
+  color: var(--text-strong);
 }
 .slide-tabs button:focus-visible,
 .slide-sort button:focus-visible {
@@ -464,22 +570,22 @@ body {
   bottom: 0;
   height: 2.5px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--text-strong);
   box-shadow: 0 0 12px rgba(141, 180, 255, 0.9);
 }
 .slide-sort .slide-mark {
   top: 0;
   height: 40px;
   border-radius: 999px;
-  background: linear-gradient(#242a39, #191e2a);
+  background: var(--knob);
   box-shadow:
-    inset 0 0 0 1px #343c50,
-    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    inset 0 0 0 1px var(--knob-line),
+    inset 0 1px 0 color-mix(in srgb, var(--shine) 56%, transparent);
 }
 @media (hover: hover) {
   .slide-tabs button:not([aria-pressed="true"]):hover,
   .slide-sort button:not([aria-pressed="true"]):hover {
-    color: #bcd2ff;
+    color: var(--text-hover);
   }
 }
 @media (max-width: 1023px) {
@@ -509,8 +615,8 @@ body {
   .slide-sort {
     margin: 0;
     border-radius: 999px;
-    background: rgba(16, 20, 31, 0.9);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    background: var(--well);
+    box-shadow: inset 0 0 0 1px var(--border);
   }
   .slide-sort button {
     flex: 1;
@@ -696,6 +802,68 @@ body {
   }
 }
 
+/* Dark / light: the button shows the mode it switches to, and the new colours open as a circle from it. */
+.theme-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px var(--border);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    box-shadow 0.3s;
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--brand-light);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .theme-toggle:hover {
+    color: var(--text-hover);
+    box-shadow:
+      inset 0 0 0 1px var(--brand-light),
+      0 0 18px -2px rgba(141, 180, 255, 0.5);
+  }
+  .theme-toggle:hover .nav-icon {
+    transform: rotate(30deg);
+  }
+}
+.theme-moon,
+[data-theme="light"] .theme-sun {
+  display: none;
+}
+[data-theme="light"] .theme-moon {
+  display: block;
+}
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--tx, 50%) var(--ty, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--tx, 50%) var(--ty, 50%));
+  }
+}
+[data-theme="dark"] .logo-light,
+[data-theme="light"] .logo-dark {
+  display: none;
+}
+[data-theme="light"] .sky {
+  opacity: 0.45;
+}
+[data-theme="light"] .float-orb::before {
+  opacity: 0.4;
+}
+
 /* A thin gradient icon that floats over its own soft light. */
 .float-orb {
   position: relative;
@@ -736,17 +904,16 @@ body {
 }
 
 /*
- * Liquid glass: a translucent fill, a blur of what is behind, a thin bright border and a light top edge. Cards that
- * tilt with the pointer (data-tilt, see SiteMotion) also carry a .tilt-glow layer that follows it.
+ * Liquid glass: a translucent fill, a blur of what is behind, a thin border and a light top edge.
  */
 @layer components {
   .glass-card {
     position: relative;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface);
+    border: 1px solid var(--border);
     -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
     backdrop-filter: blur(var(--blur)) saturate(160%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 var(--shine);
     transition:
       transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
       border-color 0.4s,
@@ -755,45 +922,14 @@ body {
   .glass-card:hover {
     border-color: rgba(122, 162, 255, 0.45);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      inset 0 1px 0 var(--shine),
       0 24px 60px rgba(47, 91, 255, 0.28);
   }
-  .glass-frame {
-    position: relative;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.25),
-      0 30px 60px rgba(0, 0, 0, 0.5);
-    transition:
-      transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
-      border-color 0.4s,
-      box-shadow 0.4s;
-  }
   .glass-chip {
-    background: rgba(6, 10, 26, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--chip);
+    border: 1px solid var(--border);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
     backdrop-filter: blur(16px) saturate(180%);
-  }
-  .tilt-glow {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: var(--go, 0);
-    transition: opacity 0.35s;
-    background: radial-gradient(
-      var(--glow-size, 360px) circle at var(--mx, 50%) var(--my, 50%),
-      rgba(122, 162, 255, 0.3),
-      transparent 58%
-    );
-  }
-  .text-gradient {
-    background: linear-gradient(100deg, #fff 0%, var(--brand-light) 45%, var(--brand) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
   }
 }
 
@@ -961,7 +1097,7 @@ body {
   }
 
   .text-gold {
-    background: linear-gradient(180deg, #fff6d6 0%, #f7d27a 45%, #e2a93b 75%, #b8801f 100%);
+    background: var(--gold-text);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -969,8 +1105,8 @@ body {
 
   .zodiac-card {
     border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(18, 10, 40, 0.55);
+    border: 1px solid var(--border);
+    background: var(--zodiac-card);
     padding: 20px;
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
@@ -1060,4 +1196,9 @@ body {
   .btn-glow {
     animation: none;
   }
+}
+
+/* White icon files used on the page itself */
+[data-theme="light"] img[src$="/icon-x.svg"] {
+  filter: brightness(0) opacity(0.6);
 }

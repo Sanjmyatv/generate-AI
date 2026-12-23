@@ -11,6 +11,8 @@ const PATHS = {
   flame:
     "M12 3c.6 3.4 5.5 5.3 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 .9-3.3 2-4.5.4 1.2 1 1.8 1.8 2.1C10 8 10.5 5.2 12 3z",
   pick: "M11 3.5h6.5a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3zM5 7.5a2.5 2.5 0 0 0-1.5 2.3V17a3.5 3.5 0 0 0 3.5 3.5h7.200a2.500 2.500 0 0 0 2.300-1.500M12.700 8v5l4-2.500z",
+  sun: "M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4",
+  moon: "M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z",
   upload: "M20.500 13v3.500a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4V13M12 15.500v-12M7.500 8L12 3.500 16.500 8",
 } as const;
 
@@ -40,9 +42,9 @@ export function NavIconGradient() {
     <svg aria-hidden="true" className="pointer-events-none absolute size-0">
       <defs>
         <linearGradient id="icon-gradient" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21">
-          <stop stopColor="#5cb0ff" />
-          <stop offset="0.5" stopColor="#7a78ff" />
-          <stop offset="1" stopColor="#c07bff" />
+          <stop style={{ stopColor: "var(--icon-1)" }} />
+          <stop offset="0.5" style={{ stopColor: "var(--icon-2)" }} />
+          <stop offset="1" style={{ stopColor: "var(--icon-3)" }} />
         </linearGradient>
       </defs>
     </svg>

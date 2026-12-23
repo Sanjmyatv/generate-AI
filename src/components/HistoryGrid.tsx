@@ -110,7 +110,7 @@ export function HistoryGrid({ items }: { items: HistoryItem[] }) {
                         {g.status === "FAILED" ? t("history.failed") : t("history.creating")}
                       </div>
                     )}
-                    <span className="chip-glass absolute left-2 top-2 flex items-center gap-1 bg-black/55 px-2 py-0.5 text-[11px] backdrop-blur">
+                    <span className="chip-glass absolute left-2 top-2 flex items-center gap-1 bg-black/55 px-2 py-0.5 text-[11px] !text-white backdrop-blur">
                       {g.type === "VIDEO" && (
                         <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="size-3">
                           <path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.34-5.89a1.5 1.5 0 000-2.54L6.3 2.84z" />
@@ -132,7 +132,7 @@ export function HistoryGrid({ items }: { items: HistoryItem[] }) {
                           onClick={() => setPending([g.id])}
                           aria-label={`${t("history.delete")}: ${g.templateName}`}
                           title={t("history.delete")}
-                          className="grid size-9 shrink-0 place-items-center rounded-full border border-danger/50 bg-black/60 text-red-300 backdrop-blur transition hover:bg-danger/40"
+                          className="grid size-9 shrink-0 place-items-center rounded-full border border-danger/50 bg-black/60 text-[#ffa2a2] backdrop-blur transition hover:bg-danger/40"
                         >
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M4 7h16M10 11v6M14 11v6" />
@@ -192,7 +192,7 @@ export function HistoryGrid({ items }: { items: HistoryItem[] }) {
       </ul>
 
       {selecting && selected.length > 0 && (
-        <div className="fixed bottom-[var(--dock-h)] left-0 right-0 z-40 lg:left-[var(--side-w)] flex items-center justify-between gap-3 border-t border-line bg-[rgba(10,14,34,0.85)] px-5 py-3 backdrop-blur-xl ">
+        <div className="fixed bottom-[var(--dock-h)] left-0 right-0 z-40 lg:left-[var(--side-w)] flex items-center justify-between gap-3 border-t border-line bg-(--panel) px-5 py-3 backdrop-blur-xl ">
           <span className="font-semibold">{t("history.selected", { n: selected.length })}</span>
           <button type="button" onClick={() => setPending(selected)} className="btn-danger">
             {t("history.delete")}
@@ -208,7 +208,7 @@ export function HistoryGrid({ items }: { items: HistoryItem[] }) {
             aria-label={t("history.delete")}
             lang={locale}
             onClick={(e) => e.stopPropagation()}
-            className="animate-pop-in w-full max-w-sm rounded-3xl border border-line bg-[rgba(10,14,34,0.95)] p-6 shadow-[0_0_60px_rgba(47,91,255,0.2)] backdrop-blur-xl"
+            className="animate-pop-in w-full max-w-sm rounded-3xl border border-line bg-(--panel) p-6 shadow-[0_0_60px_rgba(47,91,255,0.2)] backdrop-blur-xl"
           >
             <p className="text-[15px] leading-relaxed">
               {pending.length === 1 ? t("history.deleteConfirm") : t("history.deleteConfirmMany", { n: pending.length })}

@@ -42,7 +42,7 @@ export function TemplateCard({ template, className = "", query = "" }: { templat
     >
       <div
         style={{ aspectRatio: shape.css }}
-        className="relative w-full overflow-hidden rounded-[18px] bg-white/5 shadow-[0_14px_34px_rgba(0,0,0,0.35)]"
+        className="relative w-full overflow-hidden rounded-[18px] bg-ink/5 shadow-[0_14px_34px_rgba(0,0,0,0.35)]"
       >
         <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.04]">
           {src ? (
@@ -58,7 +58,7 @@ export function TemplateCard({ template, className = "", query = "" }: { templat
           )}
         </div>
         {template.trending && (
-          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2 py-[3px] text-[11px] font-semibold backdrop-blur">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2 py-[3px] text-[11px] font-semibold text-white backdrop-blur">
             {t("card.trending")}
           </span>
         )}

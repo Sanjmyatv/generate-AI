@@ -50,7 +50,7 @@ export function ResolutionSelector({
               className={`flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition ${
                 on
                   ? "border-brand bg-brand/15"
-                  : "border-line bg-surface hover:bg-[rgba(255,255,255,0.07)]"
+                  : "border-line bg-surface hover:bg-ink/7"
               }`}
             >
               <span className={`text-[15px] font-medium ${on ? "text-brand-light" : "text-foreground"}`}>
