@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CreateFlow } from "@/components/CreateFlow";
 import { getT } from "@/lib/i18n/server";
 import { getDiscoveryData } from "@/lib/queries";
+import { hotFirst } from "@/lib/template-order";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,5 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Add a photo, then pick a template: the middle tab on phones. The most used templates come first. */
 export default async function CreatePage() {
   const { templates, categories, trending } = await getDiscoveryData();
-  const rank = new Map((trending?.ids ?? []).map((id, i) => [id, i]));
-  const sorted = [...templates].sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity) || 0);
-  return <CreateFlow templates={sorted} categories={categories} />;
+  return <CreateFlow templates={hotFirst(templates, trending?.ids ?? [])} categories={categories} />;
 }

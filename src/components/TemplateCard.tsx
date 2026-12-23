@@ -7,15 +7,8 @@ import { useLocale, useT } from "@/components/I18nProvider";
 import { LazyVideo } from "@/components/LazyVideo";
 import { formatCredits } from "@/config/pricing";
 import { templateName } from "@/lib/i18n/content";
+import { shapeOf, VIDEO_EXT } from "@/lib/template-order";
 import type { Template } from "@/types";
-
-const VIDEO_EXT = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
-
-/** The template's own shape ("9:16", "16:9", …) as CSS; "auto" and anything unreadable fall back to 3:4. */
-export function shapeOf(ratio: string) {
-  const [w, h] = ratio.split(":").map(Number);
-  return w > 0 && h > 0 ? { css: `${w} / ${h}`, wide: w > h, w, h } : { css: "3 / 4", wide: false, w: 3, h: 4 };
-}
 
 /**
  * A template tile, kept minimal: the picture itself is the card (rounded, no frame), with the name and the kind,

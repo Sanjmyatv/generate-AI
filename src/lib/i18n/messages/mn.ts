@@ -34,26 +34,21 @@ export const mn: Messages = {
   "lang.label": "Хэл",
 
   // Hero
-  "hero.badge": "Видео ба зураг — хэдхэн секундэд",
-  "hero.title1": "Өөрийн зургаар",
-  "hero.title2": "трэнд контент",
-  "hero.title3": " бүтээе.",
-  "hero.desc": "Загвараа сонгоод, зургаа оруулахад zyro.ai таны зургийг AI видео эсвэл зураг болгон хувиргана.",
-  "hero.how": "Хэрхэн ажилладаг вэ",
 
   // Discovery
+  "home.videoTitle": "Өөрийгөө трэнд видеонд оруул",
+  "home.videoSub": "Нэг зураг хангалттай",
+  "home.videoCta": "Видео бүтээх",
+  "home.imageTitle": "Зургаа хувирга",
+  "home.imageFrom": "{amount} кредитээс",
+  "home.zodiacTitle": "2027 оны зурхай",
+  "home.zodiacSub": "Эхнийх нь үнэгүй",
+  "home.templates": "Загварууд",
+  "disc.sortLabel": "Эрэмбэ",
+  "disc.latest": "Шинэ",
   "disc.videosTitle": "Видео загварууд",
-  "disc.videosSub": "Трэнд бичлэгт өөрийгөө оруулаарай.",
   "disc.imagesTitle": "Зургийн загварууд",
-  "disc.imagesSub": "Нэг зургаар шинэ төрх, хөрөг бүтээгээрэй.",
   "disc.filterLabel": "Загвар шүүх",
-  "disc.seeAll": "Бүгдийг харах",
-  "disc.prev": "Өмнөх загварууд",
-  "disc.next": "Дараагийн загварууд",
-  "trend.try": "Туршиж үзэх",
-  "all.title": "Бүх загвар",
-  "all.back": "Нүүр хуудас",
-  "all.kindLabel": "Загварын төрөл",
   "disc.all": "Бүгд",
   "disc.trendingChip": "Эрэлттэй",
   "disc.emptyVideo": "Видео загвар одоогоор алга. Удахгүй нэмэгдэнэ.",
@@ -61,16 +56,13 @@ export const mn: Messages = {
   "disc.empty": "Энд одоогоор загвар алга. Удахгүй нэмэгдэнэ.",
 
   // How it works
-  "how.title": "Хэдхэн даралтаар гайхалтай үр дүн",
-  "how.step1.title": "Загвар сонгох",
-  "how.step1.text": "Видео эсвэл зургийн трэнд загваруудаас өөрт таалагдсаныг сонгоно.",
-  "how.step2.title": "Зургаа оруулах",
-  "how.step2.text": "Өөрийн эсвэл найзуудынхаа зургийг оруулахад л хангалттай.",
-  "how.step3.title": "Үр дүнгээ авах",
-  "how.step3.text": "AI хэдхэн секундэд бэлэн видео, зураг үүсгэж өгнө. Татаж аваад хуваалц.",
-  "how.cta.title": "Кредитээ цэнэглээд хүссэн загвараа ашигла",
-  "how.cta.desc": "Сар бүрийн захиалгагүй. Зөвхөн ашигласан загвартаа төлнө.",
-  "how.cta.pricing": "Үнэ харах",
+  "how.title": "Гурван алхамд бэлэн",
+  "how.step1.title": "Загвараа сонго",
+  "how.step1.text": "Трэнд видео, зургаас таалагдсанаа дар.",
+  "how.step2.title": "Зургаа оруул",
+  "how.step2.text": "Өөрийн эсвэл зөвшөөрөл өгсөн найзынхаа царай тод зураг.",
+  "how.step3.title": "Үр дүнгээ ав",
+  "how.step3.text": "AI бүтээж дуусмагц татаж аваад хуваалц.",
 
   // Footer
   "footer.tagline": "Өөрийн зургаар трэнд контент бүтээе.",
@@ -98,11 +90,8 @@ export const mn: Messages = {
   "card.trending": "ЭРЭЛТТЭЙ",
   "card.credit_one": "{amount} кредит",
   "card.credit_other": "{amount} кредит",
-  "card.aiVideo": "AI видео",
-  "card.aiImage": "AI зураг",
   "card.photo_one": "{count} зураг",
   "card.photo_other": "{count} зураг",
-  "card.use": "Загвар ашиглах",
 
   // Pricing page and plans
   "pricing.title": "Кредит авах",
@@ -226,10 +215,6 @@ export const mn: Messages = {
   "mail.google.action": "zyro.ai руу орох",
 
   // Profile
-  "zodiac.banner.eyebrow": "Шинэ · Үнэгүй",
-  "zodiac.banner.title": "2027 — Таны одны жил",
-  "zodiac.banner.text": "Сэлфи, төрсөн өдрөө оруулаад өөрийн ордод тохирсон 2027 оны хувийн тайлбар, кино мэт постероо аваарай.",
-  "zodiac.banner.cta": "Үнэгүй туршиж үзэх",
   "history.details": "Дэлгэрэнгүй харах",
   "newyear.greeting": "Шинэ оны баярын мэнд! 2027 он танд аз жаргал авчраг",
   "newyear.cta": "2027 зурхай үнэгүй",

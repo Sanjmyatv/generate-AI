@@ -376,44 +376,323 @@ body {
     0 5px 22px -3px rgba(91, 80, 255, 0.75);
 }
 .side-item:focus-visible,
-.dock-item:focus-visible,
-.line-tab:focus-visible {
+.dock-item:focus-visible {
   outline: 2px solid var(--brand-light);
   outline-offset: -2px;
 }
 
-/* Text tabs with a line under the chosen one. */
-.line-tab {
+/*
+ * The template library (TemplateLibrary): tabs with a line that slides under the chosen one, a Trending / Latest pill,
+ * and a wall of tiles. The bar sticks to the top while the wall scrolls.
+ */
+.library-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 4px -32px 14px;
+  padding: 4px 32px 6px;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.25s;
+}
+.library-bar[data-stuck="true"] {
+  background: rgba(6, 9, 19, 0.88);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.slide-tabs,
+.slide-sort {
+  position: relative;
+  display: flex;
+}
+.slide-tabs {
+  min-width: 0;
+  overflow-x: auto;
+  margin-left: -13px;
+}
+.slide-sort {
+  flex: none;
+  margin-left: auto;
+}
+.slide-tabs button,
+.slide-sort button {
   position: relative;
   flex: none;
-  height: 50px;
-  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   color: rgba(242, 245, 255, 0.55);
-  font-size: 16px;
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.2s;
 }
-.line-tab::after {
-  content: "";
+.slide-tabs button {
+  height: 52px;
+  padding: 0 13px;
+  font-size: 16px;
+}
+.slide-sort button {
+  height: 40px;
+  padding: 0 15px;
+  font-size: 14px;
+}
+.slide-tabs button[aria-pressed="true"],
+.slide-sort button[aria-pressed="true"] {
+  color: #fff;
+}
+.slide-tabs button:focus-visible,
+.slide-sort button:focus-visible {
+  outline: 2px solid var(--brand-light);
+  outline-offset: -3px;
+  border-radius: 999px;
+}
+.slide-mark {
   position: absolute;
-  inset: auto 6px 0;
+  left: 0;
+  width: var(--wide, 0);
+  transform: translateX(var(--at, 0));
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.slide-tabs .slide-mark {
+  bottom: 0;
   height: 2.5px;
   border-radius: 2px;
   background: #fff;
   box-shadow: 0 0 12px rgba(141, 180, 255, 0.9);
-  transform: scaleX(0);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.line-tab[aria-pressed="true"] {
-  color: #fff;
-}
-.line-tab[aria-pressed="true"]::after {
-  transform: none;
+.slide-sort .slide-mark {
+  top: 0;
+  height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(#242a39, #191e2a);
+  box-shadow:
+    inset 0 0 0 1px #343c50,
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 @media (hover: hover) {
-  .line-tab:not([aria-pressed="true"]):hover {
+  .slide-tabs button:not([aria-pressed="true"]):hover,
+  .slide-sort button:not([aria-pressed="true"]):hover {
     color: #bcd2ff;
+  }
+}
+@media (max-width: 1023px) {
+  .library-bar {
+    top: calc(60px + env(safe-area-inset-top));
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+@media (max-width: 767px) {
+  .library-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-inline: -16px;
+    padding: 0 16px 10px;
+  }
+  .slide-tabs {
+    margin-inline: -16px;
+    padding-inline: 3px;
+  }
+  .slide-tabs button {
+    height: 48px;
+    padding: 0 12px;
+    font-size: 15px;
+  }
+  .slide-sort {
+    margin: 0;
+    border-radius: 999px;
+    background: rgba(16, 20, 31, 0.9);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  .slide-sort button {
+    flex: 1;
+  }
+}
+@media (max-width: 639px) {
+  .library-bar {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+  .slide-tabs {
+    margin-inline: -12px;
+  }
+}
+
+/*
+ * The wall: tiles of different heights packed into columns without a script. One grid row is a twentieth of a column's
+ * width, and each tile spans as many rows as its shape needs (wallSpan); the browser puts it in the shortest column.
+ */
+.wall-box {
+  container-type: inline-size;
+}
+.wall {
+  --cols: 2;
+  --gap: 10px;
+  --col: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: calc(var(--col) / 20);
+  column-gap: var(--gap);
+}
+@container (min-width: 600px) {
+  .wall {
+    --cols: 3;
+    --gap: 16px;
+  }
+}
+@container (min-width: 1000px) {
+  .wall {
+    --cols: 4;
+  }
+}
+@container (min-width: 1350px) {
+  .wall {
+    --cols: 5;
+  }
+}
+.wall > li {
+  min-height: 0;
+  padding-bottom: var(--gap);
+  animation: wall-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes wall-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.wall-tile,
+.feature-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #10141f;
+  color: #fff;
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s;
+}
+.wall-tile {
+  height: 100%;
+}
+.wall-tile:active,
+.feature-card:active {
+  transform: scale(0.985);
+}
+.wall-tile:focus-visible,
+.feature-card:focus-visible {
+  outline: 2px solid var(--brand-light);
+  outline-offset: 3px;
+}
+.wall-media {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* The shade under the text, and the soft blue light that follows the pointer (--x, --y from SiteMotion). */
+.wall-tile::before,
+.feature-card::before {
+  content: "";
+  position: absolute;
+  inset: 45% 0 -1px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(5, 7, 14, 0.9));
+}
+.feature-card::before {
+  inset: 30% 0 -1px;
+}
+[data-lit]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 0 1.5px rgba(141, 180, 255, 0.6);
+  background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgba(141, 180, 255, 0.2), transparent 70%);
+  transition: opacity 0.35s;
+}
+.wall-cap {
+  position: absolute;
+  inset: auto 14px 12px;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto auto 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wall-act {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.wall-tile:focus-visible .wall-cap {
+  grid-template-rows: auto auto 1fr;
+}
+.wall-tile:focus-visible .wall-act {
+  opacity: 1;
+}
+@media (hover: hover) {
+  [data-lit]:hover::after {
+    opacity: 1;
+  }
+  .wall-tile:hover,
+  .feature-card:hover {
+    box-shadow: 0 12px 44px -10px rgba(110, 150, 255, 0.4);
+  }
+  .wall-tile:hover .wall-media,
+  .feature-card:hover .wall-media {
+    transform: scale(1.04);
+  }
+  .wall-tile:hover .wall-cap {
+    grid-template-rows: auto auto 1fr;
+  }
+  .wall-tile:hover .wall-act {
+    opacity: 1;
+  }
+}
+
+/* The three big cards on the home page: side by side on computers, a sideways row on phones. */
+.feature-row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 14px;
+}
+.feature-card {
+  height: 320px;
+}
+@media (max-width: 1099px) {
+  .feature-row {
+    display: flex;
+    gap: 10px;
+    margin-inline: -24px;
+    padding-inline: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+  }
+  .feature-card {
+    flex: 0 0 min(86%, 440px);
+    height: 280px;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 767px) {
+  .feature-row {
+    margin-inline: -12px;
+    padding-inline: 12px;
+    scroll-padding-inline: 12px;
   }
 }
 
@@ -444,8 +723,15 @@ body {
   .nav-icon,
   .magic-icon path,
   .dock-item,
-  .line-tab::after {
+  .slide-mark,
+  .wall-tile,
+  .feature-card,
+  .wall-media,
+  .wall-cap {
     transition: none;
+  }
+  .wall > li {
+    animation: none;
   }
 }
 
@@ -511,45 +797,6 @@ body {
   }
 }
 
-/* Glossy 3D icon tiles (Icon3D): a blurred glow, a tilted gradient back plate and a frosted front plate. */
-.icon3d {
-  position: relative;
-  flex: none;
-  width: var(--s, 72px);
-  height: var(--s, 72px);
-  animation: float 6s ease-in-out var(--delay, 0s) infinite;
-}
-.icon3d > span {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--r, 22px);
-}
-.icon3d-glow {
-  inset: 6px !important;
-  background: var(--brand);
-  filter: blur(20px);
-  opacity: 0.75;
-}
-.icon3d-back {
-  background: linear-gradient(145deg, var(--brand-light), var(--brand) 45%, var(--brand-dark));
-  transform: translate(var(--off, 7px), 7px) rotate(var(--rot, 8deg));
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.45),
-    inset 0 -6px 12px rgba(0, 0, 0, 0.35);
-}
-.icon3d-front {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.06));
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.7),
-    0 8px 24px rgba(0, 0, 0, 0.3);
-}
-.icon3d-front svg {
-  filter: drop-shadow(0 0 6px var(--brand-light));
-}
-
 /* Large soft blue lights behind the page that drift slowly (and move with scroll, see SiteMotion). */
 .sky-blob {
   width: 100%;
@@ -592,7 +839,6 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .icon3d,
   .sky-blob[data-drift] {
     animation: none;
   }
@@ -615,46 +861,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-pop-in {
     animation: none;
-  }
-}
-
-/* Trending section: the template changes with a soft fade; the bar under the active thumbnail fills until the next. */
-@keyframes spot-fade {
-  from {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.spot-fade {
-  animation: spot-fade 0.5s ease-out;
-}
-@keyframes spot-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.spot-progress {
-  transform-origin: left;
-  animation: spot-progress var(--spot-ms, 7000ms) linear forwards;
-}
-.spot-paused .spot-progress {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .spot-fade {
-    animation: none;
-  }
-  /* No automatic turning: the bar stays empty and the visitor picks a thumbnail. */
-  .spot-progress {
-    animation: none;
-    transform: scaleX(0);
   }
 }
 

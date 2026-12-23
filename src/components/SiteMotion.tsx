@@ -25,6 +25,7 @@ interface Dot {
  * - parallax for any element with `data-speed` (it moves by `-scrollY * speed`);
  * - with a mouse: cards with `data-tilt` (degrees) lean toward the pointer and light up their `.tilt-glow`, and
  *   buttons with `data-mag` follow it a little.
+ * - cards with `data-lit` carry a soft light that follows the pointer (--x, --y; see globals.css).
  * Fewer dots at a lower frame rate on phones; a still sky and no movement for people who prefer reduced motion.
  * Left out of the admin panel, which is a working tool: no dots, no parallax, no tilting cards there.
  */
@@ -196,6 +197,13 @@ function Motion() {
           t.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
           t.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
           t.style.setProperty("--go", "1");
+        }
+
+        const lit = target?.closest<HTMLElement>("[data-lit]");
+        if (lit) {
+          const r = lit.getBoundingClientRect();
+          lit.style.setProperty("--x", `${(e.clientX - r.left).toFixed(0)}px`);
+          lit.style.setProperty("--y", `${(e.clientY - r.top).toFixed(0)}px`);
         }
 
         const m = target?.closest<HTMLElement>("[data-mag]") ?? null;

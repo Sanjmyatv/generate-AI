@@ -36,26 +36,21 @@ export const en = {
   "lang.label": "Language",
 
   // Hero
-  "hero.badge": "Videos and images in seconds",
-  "hero.title1": "Turn your photos into",
-  "hero.title2": "trending content",
-  "hero.title3": ".",
-  "hero.desc": "Choose a template, upload your photo, and zyro.ai turns it into an AI video or image.",
-  "hero.how": "How it works",
 
   // Discovery
+  "home.videoTitle": "Put yourself in a trending video",
+  "home.videoSub": "One photo is enough",
+  "home.videoCta": "Create a video",
+  "home.imageTitle": "Transform your photo",
+  "home.imageFrom": "From {amount} credits",
+  "home.zodiacTitle": "Your 2027 zodiac",
+  "home.zodiacSub": "The first one is free",
+  "home.templates": "Templates",
+  "disc.sortLabel": "Sort",
+  "disc.latest": "Latest",
   "disc.videosTitle": "Video templates",
-  "disc.videosSub": "Put yourself in a trending clip.",
   "disc.imagesTitle": "Image templates",
-  "disc.imagesSub": "New looks and portraits from a single photo.",
   "disc.filterLabel": "Filter templates",
-  "disc.seeAll": "See all",
-  "disc.prev": "Previous templates",
-  "disc.next": "More templates",
-  "trend.try": "Try it",
-  "all.title": "All templates",
-  "all.back": "Home",
-  "all.kindLabel": "Template kind",
   "disc.all": "All",
   "disc.trendingChip": "Trending",
   "disc.emptyVideo": "No video templates yet. Check back soon.",
@@ -63,16 +58,13 @@ export const en = {
   "disc.empty": "No templates here yet. Check back soon.",
 
   // How it works
-  "how.title": "Great results in a few taps",
-  "how.step1.title": "Choose a template",
-  "how.step1.text": "Pick your favourite from trending video and image templates.",
-  "how.step2.title": "Upload your photo",
-  "how.step2.text": "A photo of you or your friends is all it takes.",
+  "how.title": "Ready in three steps",
+  "how.step1.title": "Pick a template",
+  "how.step1.text": "Tap a trending video or picture you like.",
+  "how.step2.title": "Add your photo",
+  "how.step2.text": "A clear photo of you, or of a friend who agreed to it.",
   "how.step3.title": "Get your result",
-  "how.step3.text": "AI makes a ready video or image in seconds. Download it and share.",
-  "how.cta.title": "Top up credits and use any template you like",
-  "how.cta.desc": "No monthly subscription. Pay only for the templates you use.",
-  "how.cta.pricing": "View pricing",
+  "how.step3.text": "Download and share it as soon as the AI is done.",
 
   // Footer
   "footer.tagline": "Turn your photos into trending content.",
@@ -100,11 +92,8 @@ export const en = {
   "card.trending": "TRENDING",
   "card.credit_one": "{amount} credit",
   "card.credit_other": "{amount} credits",
-  "card.aiVideo": "AI video",
-  "card.aiImage": "AI image",
   "card.photo_one": "{count} photo",
   "card.photo_other": "{count} photos",
-  "card.use": "Use Template",
 
   // Pricing page and plans
   "pricing.title": "Pricing",
@@ -228,10 +217,6 @@ export const en = {
   "mail.google.action": "Go to zyro.ai",
 
   // Profile
-  "zodiac.banner.eyebrow": "New · Free",
-  "zodiac.banner.title": "Your 2027 star year",
-  "zodiac.banner.text": "Upload a selfie and your birthday: get a personal 2027 zodiac reading and a cinematic poster made of you.",
-  "zodiac.banner.cta": "Try it free",
   "history.details": "View details",
   "newyear.greeting": "Happy New Year! Wishing you a wonderful 2027",
   "newyear.cta": "Free 2027 zodiac",

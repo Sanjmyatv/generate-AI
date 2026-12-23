@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocale, useT } from "@/components/I18nProvider";
+import { useT } from "@/components/I18nProvider";
 import { NavIcon } from "@/components/NavIcon";
-import { TemplateCard } from "@/components/TemplateCard";
+import { TemplateLibrary } from "@/components/TemplateLibrary";
 import { getCarriedPhoto, PHOTO_TYPES, setCarriedPhoto } from "@/lib/carried-photo";
-import { categoryName } from "@/lib/i18n/content";
 import type { Category, Template } from "@/types";
 
 /** A numbered step heading. */
@@ -24,12 +23,10 @@ function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
  */
 export function CreateFlow({ templates, categories }: { templates: Template[]; categories: Category[] }) {
   const t = useT();
-  const locale = useLocale();
   const input = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<File | null>(getCarriedPhoto);
   const [wrongType, setWrongType] = useState(false);
   const [over, setOver] = useState(false);
-  const [filter, setFilter] = useState("all");
   const url = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
@@ -41,20 +38,6 @@ export function CreateFlow({ templates, categories }: { templates: Template[]; c
     setCarriedPhoto(file);
     setPhoto(file);
   }
-
-  // A category is a tab only if it narrows the list.
-  const tabs = [
-    { id: "all", label: t("disc.all"), items: templates },
-    { id: "video", label: t("nav.videos"), items: templates.filter((x) => x.type === "video") },
-    { id: "image", label: t("nav.images"), items: templates.filter((x) => x.type === "image") },
-    ...categories.map((c) => ({ id: `c:${c.id}`, label: categoryName(t, c, locale), items: templates.filter((x) => x.categoryIds.includes(c.id)) })),
-  ].filter((tab, i, all) => {
-    if (i === 0) return true;
-    if (tab.items.length === 0 || tab.items.length === templates.length) return false;
-    // A category named like the Video or Image tab ("Зураг") would show the same word twice.
-    return i < 3 || !all.slice(1, 3).some((kind) => kind.label === tab.label);
-  });
-  const active = tabs.find((tab) => tab.id === filter) ?? tabs[0];
 
   return (
     <div className="pb-16 pt-4 lg:pt-8">
@@ -116,21 +99,9 @@ export function CreateFlow({ templates, categories }: { templates: Template[]; c
         )}
       </section>
 
-      <section className="mt-8">
-        <StepTitle n={2}>{t("create.template")}</StepTitle>
-        <div role="group" aria-label={t("disc.filterLabel")} className="no-scrollbar -mx-3 mb-5 mt-1 flex overflow-x-auto px-1 sm:mx-0 sm:px-0">
-          {tabs.map((tab) => (
-            <button key={tab.id} type="button" aria-pressed={tab === active} onClick={() => setFilter(tab.id)} className="line-tab">
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        <div className="grid grid-cols-2 items-start gap-[clamp(10px,1.6vw,16px)] sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-          {active.items.map((template) => (
-            <TemplateCard key={template.id} template={template} />
-          ))}
-        </div>
-      </section>
+      <div className="mt-8">
+        <TemplateLibrary templates={templates} categories={categories} heading={<StepTitle n={2}>{t("create.template")}</StepTitle>} />
+      </div>
     </div>
   );
 }
