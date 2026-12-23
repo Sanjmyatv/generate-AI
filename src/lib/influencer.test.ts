@@ -24,6 +24,22 @@ test("Mongolian is sent as East Asian and said in words", () => {
   assert.match(brief, /Also: smiles often\.$/);
 });
 
+test("Mongolian fills in what is left open, and never overrides a tap", () => {
+  const open = influencerRequest(DEFAULT_LOOK);
+  assert.deepEqual([open.selection.eye_shape, open.selection.hair, open.selection.skin_tone], [["es_almond"], ["hair_long"], ["st_light"]]);
+  assert.equal(open.selection.facial_hair, undefined); // a woman
+  assert.match(open.brief, /Khalkha Mongolian/);
+  const tapped = influencerRequest({ ...DEFAULT_LOOK, gender: ["male"], hair: ["hair_buzz"], skin_tone: ["st_tan"], freak_head: ["head_square"], facial_hair: ["fh_goatee"] });
+  assert.deepEqual(
+    [tapped.selection.hair, tapped.selection.skin_tone, tapped.selection.freak_head, tapped.selection.facial_hair],
+    [["hair_buzz"], ["st_tan"], ["head_square"], ["fh_goatee"]],
+  );
+  assert.doesNotMatch(tapped.brief, /wheat|rounded jaw|Thick straight hair/);
+  const european = influencerRequest({ ...DEFAULT_LOOK, ethnicity_origin_base: ["european"] });
+  assert.equal(european.selection.eye_shape, undefined);
+  assert.doesNotMatch(european.brief, /Mongolian/);
+});
+
 test("tapping picks, swaps, makes room and takes away", () => {
   let look: Look = toggleLook(DEFAULT_LOOK, "hair", "hair_long");
   look = toggleLook(look, "hair", "hair_short");
