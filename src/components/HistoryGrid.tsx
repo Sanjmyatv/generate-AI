@@ -192,7 +192,7 @@ export function HistoryGrid({ items }: { items: HistoryItem[] }) {
       </ul>
 
       {selecting && selected.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-[rgba(10,14,34,0.85)] px-5 py-3 backdrop-blur-xl [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="fixed bottom-[var(--dock-h)] left-0 right-0 z-40 lg:left-[var(--side-w)] flex items-center justify-between gap-3 border-t border-line bg-[rgba(10,14,34,0.85)] px-5 py-3 backdrop-blur-xl ">
           <span className="font-semibold">{t("history.selected", { n: selected.length })}</span>
           <button type="button" onClick={() => setPending(selected)} className="btn-danger">
             {t("history.delete")}

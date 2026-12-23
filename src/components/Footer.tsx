@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { getT } from "@/lib/i18n/server";
 import type { TKey } from "@/lib/i18n/translate";
@@ -69,7 +70,10 @@ export async function Footer() {
           </div>
         ))}
       </div>
-      <div className="mx-auto max-w-[1760px] px-3 py-5 text-[13px] text-foreground/45 sm:px-4 md:px-6 lg:px-8">{t("footer.rights")}</div>
+      <div className="mx-auto flex max-w-[1760px] flex-wrap items-center justify-between gap-3 px-3 py-5 text-[13px] text-foreground/45 sm:px-4 md:px-6 lg:px-8">
+        <span>{t("footer.rights")}</span>
+        <LanguageSwitcher />
+      </div>
     </footer>
   );
 }

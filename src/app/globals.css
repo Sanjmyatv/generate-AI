@@ -18,8 +18,22 @@
   --danger: #e5484d; /* delete buttons and error states */
   --blur: 28px; /* glass blur */
 
+  --side-w: 0px; /* the left menu (computers) */
+  --dock-h: calc(64px + env(safe-area-inset-bottom)); /* the tab bar (phones and tablets) */
+
   --background: var(--bg);
   --foreground: var(--text);
+}
+@media (min-width: 1024px) {
+  :root {
+    --side-w: 84px;
+    --dock-h: 0px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --side-w: 248px;
+  }
 }
 @media (max-width: 767px) {
   :root {
@@ -42,7 +56,11 @@
   --color-muted: var(--text-muted); /* Text secondary */
   --color-line: var(--border);
   --color-surface: var(--surface);
-  --font-sans: var(--font-geologica);
+  --font-sans: var(--font-site);
+  /* Two weights only, Regular and SemiBold, whatever the utility says (extrabold and black are the zodiac's own face). */
+  --font-weight-light: 400;
+  --font-weight-medium: 400;
+  --font-weight-bold: 600;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -60,7 +78,7 @@ body {
     var(--background);
   -webkit-font-smoothing: antialiased;
   color: var(--foreground);
-  font-family: var(--font-geologica), Arial, Helvetica, sans-serif;
+  font-family: var(--font-site), Arial, Helvetica, sans-serif;
   /* The hero backdrop is as wide as the window; this keeps it from adding a sideways scrollbar. */
   overflow-x: clip;
 }
@@ -123,18 +141,35 @@ body {
 
   .btn-primary {
     border: 0;
-    background: linear-gradient(120deg, var(--brand-dark), var(--brand) 45%, var(--brand-light) 70%, var(--brand));
-    background-size: 220% 100%;
+    background: linear-gradient(100deg, #2563ff, #5a4bff 45%, #8a3df2 75%, #2563ff 140%);
+    background-size: 200% 100%;
     background-position: 0% 50%;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.35),
-      0 10px 36px rgba(47, 91, 255, 0.55);
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 6px 26px -4px rgba(91, 80, 255, 0.6);
   }
   .btn-primary:hover:not(:disabled) {
-    background-position: 100% 50%;
+    background-position: 70% 50%;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      0 14px 48px rgba(47, 91, 255, 0.85);
+      inset 0 0 0 1px rgba(180, 208, 255, 0.35),
+      0 0 0 4px rgba(141, 180, 255, 0.14),
+      0 8px 38px -2px rgba(110, 150, 255, 0.75);
+  }
+  .magic-icon path {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .btn-primary:hover:not(:disabled) .magic-icon path:nth-child(1) {
+    transform: rotate(90deg) scale(1.08);
+  }
+  .btn-primary:hover:not(:disabled) .magic-icon path:nth-child(2) {
+    transform: scale(1.5);
+  }
+  .btn-primary:hover:not(:disabled) .magic-icon path:nth-child(3) {
+    transform: scale(0.5);
   }
   .btn-primary:active:not(:disabled) {
     transform: translateY(1px) scale(0.98);
@@ -144,14 +179,17 @@ body {
   .btn-glass {
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.07);
-    font-weight: 500;
+    font-weight: 600;
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
   .btn-glass:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.13);
-    border-color: rgba(122, 162, 255, 0.6);
+    border-color: rgba(141, 180, 255, 0.6);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 0 22px -2px rgba(141, 180, 255, 0.4);
   }
   .btn-glass:active:not(:disabled) {
     transform: translateY(1px) scale(0.98);
@@ -208,22 +246,8 @@ body {
 }
 
 /*
- * Glass: translucent dark fill, a blur of what is behind, a 1px border and a soft shadow. The top bar starts light
- * and gets stronger once the page scrolls; browsers without backdrop-filter get an almost opaque fill instead.
+ * Glass: translucent dark fill, a blur of what is behind, a 1px border and a soft shadow. Browsers without backdrop-filter get an almost opaque fill instead.
  */
-.glass-bar {
-  background: rgba(255, 255, 255, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
-  backdrop-filter: blur(var(--blur)) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 12px 40px rgba(0, 0, 0, 0.4);
-  transition: background-color 0.3s ease;
-}
-.glass-bar-wrap[data-scrolled="true"] .glass-bar {
-  background: rgba(10, 14, 34, 0.55);
-}
 .glass-panel {
   background: rgba(10, 14, 34, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -234,8 +258,6 @@ body {
     0 24px 60px rgba(0, 0, 0, 0.5);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-bar,
-  .glass-bar-wrap[data-scrolled="true"] .glass-bar,
   .glass-panel {
     background: rgba(10, 14, 34, 0.96);
   }
@@ -254,6 +276,176 @@ body {
   .btn-danger:hover:not(:disabled),
   .btn-danger:active:not(:disabled) {
     transform: none;
+  }
+}
+
+/*
+ * The app frame (AppShell): the left menu on computers, the top bar and the tab bar on phones and tablets.
+ */
+.side-menu {
+  background: rgba(8, 11, 21, 0.72);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  scrollbar-width: none;
+}
+.phone-bar,
+.dock {
+  background: rgba(6, 9, 19, 0.86);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.dock {
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-icon {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.3s;
+}
+.nav-icon-glow,
+[aria-current="page"] > .nav-icon {
+  stroke: url(#icon-gradient);
+  filter: drop-shadow(0 0 7px rgba(120, 120, 255, 0.85));
+}
+.side-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  width: 100%;
+  padding: 0 15px;
+  border-radius: 999px;
+  color: rgba(242, 245, 255, 0.66);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.side-item[aria-current="page"] {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(72, 110, 255, 0.26), rgba(138, 61, 242, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(141, 180, 255, 0.2);
+}
+@media (hover: hover) {
+  .side-item:not([aria-current="page"]):hover {
+    color: #dce8ff;
+    background: rgba(141, 180, 255, 0.08);
+  }
+  .side-item:hover .nav-icon {
+    transform: translateY(-1px) scale(1.06);
+  }
+}
+@media (max-width: 1279px) {
+  .side-item {
+    justify-content: center;
+    padding: 0;
+  }
+}
+.dock-item {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  color: rgba(242, 245, 255, 0.62);
+  font-size: 11px;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.2s,
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dock-item:active {
+  transform: scale(0.93);
+}
+.dock-item[aria-current="page"],
+.dock-item:has(.dock-make) {
+  color: #fff;
+}
+.dock-make {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 34px;
+  margin-top: -6px;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #2563ff, #5a4bff 55%, #8a3df2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 5px 22px -3px rgba(91, 80, 255, 0.75);
+}
+.side-item:focus-visible,
+.dock-item:focus-visible,
+.line-tab:focus-visible {
+  outline: 2px solid var(--brand-light);
+  outline-offset: -2px;
+}
+
+/* Text tabs with a line under the chosen one. */
+.line-tab {
+  position: relative;
+  flex: none;
+  height: 50px;
+  padding: 0 12px;
+  color: rgba(242, 245, 255, 0.55);
+  font-size: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.line-tab::after {
+  content: "";
+  position: absolute;
+  inset: auto 6px 0;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 12px rgba(141, 180, 255, 0.9);
+  transform: scaleX(0);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.line-tab[aria-pressed="true"] {
+  color: #fff;
+}
+.line-tab[aria-pressed="true"]::after {
+  transform: none;
+}
+@media (hover: hover) {
+  .line-tab:not([aria-pressed="true"]):hover {
+    color: #bcd2ff;
+  }
+}
+
+/* A thin gradient icon that floats over its own soft light. */
+.float-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  animation: float 5s ease-in-out infinite;
+}
+.float-orb::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(110, 92, 255, 0.55), rgba(60, 110, 255, 0.18) 50%, transparent 72%);
+  filter: blur(7px);
+}
+.float-orb .nav-icon {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-orb {
+    animation: none;
+  }
+  .nav-icon,
+  .magic-icon path,
+  .dock-item,
+  .line-tab::after {
+    transition: none;
   }
 }
 
@@ -539,7 +731,7 @@ body {
     border: 0;
     border-radius: 999px;
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.2;
     color: #1a1204;
     text-align: center;
@@ -579,7 +771,7 @@ body {
   }
   .zodiac-label {
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.01em;
   }
 }

@@ -92,9 +92,9 @@ export function ZodiacResult({
   const birth = parseBirthdate(details.birthdate);
   const imageUrl = `/api/generations/${id}/video`;
 
-  // Fonts for the poster: Montserrat (this page) and Geologica (the site's own), loaded before drawing.
+  // Fonts for the poster: Montserrat (this page) and Google Sans (the site's own), loaded before drawing.
   useEffect(() => {
-    const body = getComputedStyle(document.documentElement).getPropertyValue("--font-geologica").trim() || "sans-serif";
+    const body = getComputedStyle(document.documentElement).getPropertyValue("--font-site").trim() || "sans-serif";
     void Promise.all([
       document.fonts.load(`900 100px ${displayFont}`, "2027 ҮХРИЙН"),
       document.fonts.load(`800 50px ${displayFont}`, "ҮХРИЙН ОРД"),

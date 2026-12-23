@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
-import { Geist_Mono, Geologica } from "next/font/google";
+import { Geist_Mono, Google_Sans } from "next/font/google";
 import { auth, emailLoginEnabled, enabledProviders } from "@/auth";
+import { AppShell } from "@/components/AppShell";
 import { AuthConfigProvider } from "@/components/AuthConfig";
 import { Footer } from "@/components/Footer";
 import { I18nProvider } from "@/components/I18nProvider";
-import { Nav } from "@/components/Nav";
 import { NewYearBar } from "@/components/NewYearBar";
 import { SiteMotion } from "@/components/SiteMotion";
 import { TermsGate } from "@/components/TermsGate";
@@ -16,10 +16,12 @@ import { TERMS_VERSION } from "@/lib/terms";
 import { getUserById } from "@/lib/users";
 import "./globals.css";
 
-// Geologica is the zyro.ai typeface; Cyrillic is included for Mongolian text.
-const geologica = Geologica({
-  variable: "--font-geologica",
-  subsets: ["latin", "cyrillic"],
+// Google Sans (open licence) in the two weights the site uses: Regular and SemiBold. Mongolian needs both Cyrillic sets:
+// Ө and Ү are in the extended one.
+const siteFont = Google_Sans({
+  variable: "--font-site",
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  weight: ["400", "600"],
 });
 
 const geistMono = Geist_Mono({
@@ -79,9 +81,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`${geologica.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${siteFont.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="relative min-h-full flex flex-col">
+      <body className="relative min-h-full">
         {/* Soft blue lights behind the page that drift and move with scroll (data-speed, see SiteMotion). */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div data-speed="-0.15" className="absolute left-[-320px] top-[-360px] size-[1000px] opacity-[0.34] max-md:size-[640px]">
@@ -101,10 +103,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <VisitTracker />
         <I18nProvider locale={locale} messages={MESSAGES[locale]}>
           <AuthConfigProvider value={{ providers: enabledProviders, emailLogin: emailLoginEnabled }}>
-            {holidaySeason() && <NewYearBar zodiacLink={process.env.ZODIAC_BANNER === "1" ? "/zodiac-2027" : null} />}
-            <Nav user={user ? { name: user.name, email: user.email, credits: Number(user.credits) } : null} />
-            <main className="mx-auto w-full max-w-[1760px] flex-1 px-3 sm:px-4 md:px-6 lg:px-8">{children}</main>
-            <Footer />
+            <AppShell
+              user={user ? { name: user.name, email: user.email, credits: Number(user.credits) } : null}
+              top={holidaySeason() && <NewYearBar zodiacLink={process.env.ZODIAC_BANNER === "1" ? "/zodiac-2027" : null} />}
+            >
+              <main className="mx-auto w-full max-w-[1760px] flex-1 px-3 sm:px-4 md:px-6 lg:px-8">{children}</main>
+              <Footer />
+            </AppShell>
             {user && user.termsVersion !== TERMS_VERSION && <TermsGate version={TERMS_VERSION} />}
           </AuthConfigProvider>
         </I18nProvider>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CreditIcon } from "@/components/CreditIcon";
 import { useLocale, useT } from "@/components/I18nProvider";
 import { LazyVideo } from "@/components/LazyVideo";
 import { formatCredits } from "@/config/pricing";
@@ -71,8 +72,15 @@ export function TemplateCard({ template, className = "", query = "" }: { templat
       </div>
       <div className="mt-2.5 min-w-0 px-0.5">
         <p className="truncate text-[14px] font-semibold leading-tight">{name}</p>
-        <p className="mt-1 truncate text-[12px] text-foreground/60">
-          {kind} · {detail} · <span className="font-semibold text-brand-light">{credits}</span>
+        <p className="mt-1.5 flex items-center justify-between gap-2 text-[12px] text-foreground/60">
+          <span className="min-w-0 truncate">
+            {kind} · {detail}
+          </span>
+          <span className="flex flex-none items-center gap-1.5 font-semibold text-foreground">
+            <CreditIcon className="size-4" />
+            <span aria-hidden="true">{formatCredits(template.creditCost)}</span>
+            <span className="sr-only">{credits}</span>
+          </span>
         </p>
       </div>
     </Link>

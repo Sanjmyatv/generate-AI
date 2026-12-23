@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useT } from "@/components/I18nProvider";
+import { MagicIcon } from "@/components/MagicIcon";
+import { CreditIcon } from "@/components/CreditIcon";
 import { CharacterSheetGuide } from "@/components/CharacterSheetGuide";
 import { GenerationProgress } from "@/components/GenerationProgress";
 import { PhotoHint, PhotoQualityNotice } from "@/components/PhotoTips";
 import { LoginModal } from "@/components/LoginModal";
 import { SaveButton } from "@/components/SaveButton";
+import { getCarriedPhoto } from "@/lib/carried-photo";
 import { refreshCredits, setCredits, useLiveCredits } from "@/lib/credits-client";
 import { WatermarkToggle } from "@/components/WatermarkToggle";
 import { QPayModal } from "@/components/QPayModal";
@@ -222,9 +225,10 @@ export function GenerateFlow({
   const locale = useLocale();
   const name = templateName(template, locale);
   const [step, setStep] = useState<Step>(resumeId ? "processing" : "upload");
-  // One entry per person in the template; null until the user picks that photo (a person may be left empty).
+  // One entry per person in the template; null until the user picks that photo (a person may be left empty). A photo
+  // chosen on the Create page is already in the first place.
   const [photos, setPhotos] = useState<(File | null)[]>(() =>
-    Array.from({ length: template.requiredPhotoCount }, () => null),
+    Array.from({ length: template.requiredPhotoCount }, (_, i) => (i === 0 ? getCarriedPhoto() : null)),
   );
   const [generationId, setGenerationId] = useState<string | null>(resumeId ?? null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
@@ -246,7 +250,7 @@ export function GenerateFlow({
   const [elapsed, setElapsed] = useState(0);
   // The saved character sheet, offered for the first person in Genjutsu videos (on by default when there is one).
   const [hasSheet, setHasSheet] = useState(Boolean(savedSheetAt || influencer));
-  const [useSheet, setUseSheet] = useState(true);
+  const [useSheet, setUseSheet] = useState(() => Boolean(influencer) || getCarriedPhoto() === null);
   const sheetActive = template.usesCharacterSheet && hasSheet && useSheet;
   const sheetImage = influencer ? `/api/influencer/${influencer.id}/image` : `/api/character-sheet/image?v=${encodeURIComponent(savedSheetAt ?? "")}`;
   const sheetName = influencer?.name ?? t("sheet.yours");
@@ -477,7 +481,7 @@ export function GenerateFlow({
     >
       {step !== "result" && (
         // Height-limited so tall (9:16) previews fit on a phone without scrolling forever.
-        <div className="lg:sticky lg:top-24">
+        <div className="lg:sticky lg:top-8">
           <div
             className="mx-auto overflow-hidden rounded-2xl"
             style={{ aspectRatio: aspectCss(template.aspectRatio), height: "min(60vh, 520px)", maxWidth: "100%" }}
@@ -511,7 +515,7 @@ export function GenerateFlow({
           </li>
         ) : null}
         <li className={`${tagClass} border-brand-light/40 bg-brand/20 text-white shadow-[0_0_16px_rgba(47,91,255,0.25)]`}>
-          <svg {...iconProps}><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z" /></svg>
+          <CreditIcon className="size-[17px]" />
           {t("gen.cost", { count: Math.ceil(cost), amount: formatCredits(cost) })}
         </li>
         {balance !== null && (
@@ -752,6 +756,7 @@ export function GenerateFlow({
             onClick={generate}
             className="w-full btn-primary disabled:opacity-40"
           >
+            <MagicIcon />
             {generateLabel}
           </button>
           <p className="text-center text-xs text-foreground/60">{t("gen.aiNote")}</p>

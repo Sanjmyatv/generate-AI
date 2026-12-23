@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeroCarousel, type HeroSlide } from "@/components/home/HeroCarousel";
+import { MagicIcon } from "@/components/MagicIcon";
 import { getT } from "@/lib/i18n/server";
 
 /**
@@ -24,8 +25,8 @@ export async function Hero({ slides }: { slides: HeroSlide[] }) {
         <HeroCarousel slides={slides} />
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-        <Link href="#discover" className="btn-primary btn-compact">
-          {t("hero.explore")} <span aria-hidden="true">→</span>
+        <Link href="/create" className="btn-primary btn-compact">
+          <MagicIcon /> {t("nav.create")}
         </Link>
         <Link href="#how" className="btn-glass btn-compact">
           {t("hero.how")}

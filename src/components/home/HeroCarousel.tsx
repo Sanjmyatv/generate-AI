@@ -23,7 +23,7 @@ function Media({ slide, active }: { slide: HeroSlide; active: boolean }) {
   if (slide.gold) {
     return (
       <div className="absolute inset-0 bg-[radial-gradient(120%_140%_at_80%_0%,rgba(247,210,122,0.45),rgba(80,40,140,0.55)_45%,rgba(8,4,24,0.95)_80%)]">
-        <span className="text-gold absolute right-[6%] top-1/2 -translate-y-1/2 text-[clamp(64px,10vw,150px)] font-black leading-none tracking-[-0.05em]">
+        <span className="text-gold absolute right-[6%] top-1/2 -translate-y-1/2 text-[clamp(64px,10vw,150px)] font-semibold leading-none tracking-[-0.05em]">
           2027
         </span>
       </div>

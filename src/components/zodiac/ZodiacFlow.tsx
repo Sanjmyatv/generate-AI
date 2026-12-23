@@ -243,7 +243,7 @@ export function ZodiacFlow() {
           </div>
 
           {/* Summary + action */}
-          <aside className="zodiac-card h-fit space-y-4 lg:sticky lg:top-24">
+          <aside className="zodiac-card h-fit space-y-4 lg:sticky lg:top-8">
             <p className="font-[family-name:var(--font-montserrat)] text-[64px] font-black leading-none text-gold">{ZODIAC_YEAR}</p>
             <p className="text-[15px] text-foreground/75">
               Таны орд, зорилгод тохирсон хувийн зурхайн тайлбар, кино мэт хөрөг бүхий постер.

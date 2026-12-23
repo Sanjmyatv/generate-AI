@@ -28,7 +28,7 @@ export async function ZodiacBanner() {
             <span className="inline-block rounded-full border border-amber-200/50 bg-amber-200/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.18em] text-amber-100">
               {t("zodiac.banner.eyebrow")}
             </span>
-            <h2 className="mt-4 text-balance text-[clamp(30px,4.4vw,54px)] font-black leading-[1.02] tracking-[-0.035em] text-gold">
+            <h2 className="mt-4 text-balance text-[clamp(30px,4.4vw,54px)] font-semibold leading-[1.02] tracking-[-0.035em] text-gold">
               {t("zodiac.banner.title")}
             </h2>
             <p className="mt-3 text-pretty text-[16px] leading-relaxed text-foreground/80">{t("zodiac.banner.text")}</p>
@@ -36,7 +36,7 @@ export async function ZodiacBanner() {
               {t("zodiac.banner.cta")} <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <p aria-hidden="true" className="text-gold hidden text-[clamp(90px,12vw,180px)] font-black leading-none tracking-[-0.05em] md:block">
+          <p aria-hidden="true" className="text-gold hidden text-[clamp(90px,12vw,180px)] font-semibold leading-none tracking-[-0.05em] md:block">
             {ZODIAC_YEAR}
           </p>
         </div>
