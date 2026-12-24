@@ -8,7 +8,7 @@ import { useT } from "@/components/I18nProvider";
  * own (the result appearing is what completes it).
  */
 function estimatePercent(elapsedSeconds: number, isVideo: boolean) {
-  const typicalSeconds = isVideo ? 100 : 30;
+  const typicalSeconds = isVideo ? 240 : 30;
   return Math.max(3, Math.min(96, 96 * (1 - Math.exp(-elapsedSeconds / typicalSeconds))));
 }
 
@@ -35,7 +35,7 @@ export function GenerationProgress({ elapsed, isVideo }: { elapsed: number; isVi
           <div className="progress-fill h-full rounded-full" style={{ width: `${percent}%` }} />
         </div>
         <p className="mt-3 text-xs text-foreground/60">
-          {t("gen.mayTake")} · {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
+          {t(isVideo ? "gen.mayTake" : "gen.mayTakeImage")} · {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
         </p>
       </div>
     </div>

@@ -39,6 +39,8 @@ interface StatusResponse {
 
 // Provider codes meaning the uploaded photo itself was rejected.
 const REJECTED_INPUT = /^InputImage/i;
+// Set by getHiggsfieldTask when the provider's safety filter blocked the job: the same photos are likely to be blocked again.
+const FLAGGED = "content_flagged";
 
 interface FlowError {
   title: string;
@@ -437,7 +439,9 @@ export function GenerateFlow({
         } else if (data.status === "FAILED") {
           const refund = data.refunded ? t("gen.err.refunded") : "";
           void refreshCredits(); // the server already refunded it: show the exact figure
-          if (data.error && REJECTED_INPUT.test(data.error)) {
+          if (data.error === FLAGGED) {
+            fail({ title: t("gen.err.flaggedTitle"), message: `${t("gen.err.flagged")}${refund}` });
+          } else if (data.error && REJECTED_INPUT.test(data.error)) {
             fail({
               title: t("gen.err.invalidImageTitle"),
               message: `${t("gen.err.invalidImage")}${refund}`,
